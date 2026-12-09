@@ -21,6 +21,7 @@ SOURCES += \
     src/plugins/squeezebox/squeezeboxplayer.cpp \
     src/plugins/squeezebox/squeezeboxplaylistmodel.cpp \
     src/plugins/squeezebox/squeezeboxplugin.cpp \
+    src/plugins/squeezebox/squeezeliteprocess.cpp \
     src/plugins/webdav/webdavfilemodel.cpp \
     src/plugins/webdav/webdavplayer.cpp \
     src/plugins/webdav/webdavplaylistmodel.cpp \
@@ -69,6 +70,7 @@ HEADERS += \
     src/plugins/squeezebox/squeezeboxplayer.h \
     src/plugins/squeezebox/squeezeboxplaylistmodel.h \
     src/plugins/squeezebox/squeezeboxplugin.h \
+    src/plugins/squeezebox/squeezeliteprocess.h \
     src/plugins/webdav/webdavfilemodel.h \
     src/plugins/webdav/webdavplayer.h \
     src/plugins/webdav/webdavplaylistmodel.h \

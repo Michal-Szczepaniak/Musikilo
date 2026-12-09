@@ -26,13 +26,17 @@ Column {
     function setData(data) {
         hostnameValue.text = data.hostname;
         portValue.text = data.port;
+        startPlayerValue.checked = data.startplayer === true || data.startplayer === "true";
+        playerNameValue.text = data.playername || "";
     }
 
     function collectSettings() {
         return {
             plugin: "squeezebox",
             hostname: hostnameValue.text,
-            port: portValue.text
+            port: portValue.text,
+            startplayer: startPlayerValue.checked,
+            playername: playerNameValue.text
         }
     }
 
@@ -50,6 +54,21 @@ Column {
        label: qsTr("Port")
        labelVisible: true
        placeholderText: "9000"
+       width: parent.width
+    }
+
+    TextSwitch {
+        id: startPlayerValue
+        text: qsTr("Also start a player")
+        description: qsTr("Runs squeezelite so this device plays (and syncs) as a Squeezebox player")
+    }
+
+    TextField {
+       id: playerNameValue
+       visible: startPlayerValue.checked
+       label: qsTr("Player name")
+       labelVisible: true
+       placeholderText: "squeezelite"
        width: parent.width
     }
 }

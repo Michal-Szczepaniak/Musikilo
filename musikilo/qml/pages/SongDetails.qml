@@ -209,7 +209,7 @@ Item {
         anchors.top: parent.top
         x: Screen.height/8
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.topMargin: !landscape ? Screen.height/8 : Theme.paddingLarge*2
+        anchors.topMargin: !landscape ? Screen.height/8 : (progressSlider.y/2 - record.height/2)
 
         source: "qrc:///images/record.png"
 
@@ -283,8 +283,9 @@ Item {
     }
 
     Column {
+        id: infoColumn
         anchors.top: landscape ? parent.top : record.bottom
-        anchors.topMargin: Theme.paddingLarge*2
+        anchors.topMargin: !landscape ? Theme.paddingLarge*2 : (progressSlider.y/2 - infoColumn.height/2)
         x: !landscape ? 0 : Screen.height / 2
         width: !landscape ? Screen.width : Screen.height / 2
         spacing: Theme.paddingMedium

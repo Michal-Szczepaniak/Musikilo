@@ -5,6 +5,7 @@
 #include "squeezeboxmanager.h"
 #include "squeezeboxplayer.h"
 #include "squeezeboxplaylistmodel.h"
+#include "squeezeliteprocess.h"
 
 #include <QObject>
 #include <QSettings>
@@ -35,6 +36,8 @@ private:
     std::unique_ptr<SqueezeBoxPlaylistModel> _playlistModel;
     std::unique_ptr<SqueezeBoxPlayer> _player;
     SqueezeBoxManager _manager;
+    SqueezeLiteProcess _squeezelite;
+    bool _startPlayer = false;
     QTimer _readyTimer;
     QTimer _updateTimer;
     bool _testPending = false;

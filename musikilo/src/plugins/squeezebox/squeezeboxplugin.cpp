@@ -37,6 +37,8 @@ void SqueezeBoxPlugin::initialize(QVariantMap settings)
     _fileModel = std::make_unique<SqueezeBoxFileModel>(&_manager, this);
     _player = std::make_unique<SqueezeBoxPlayer>(&_manager, this);
     _playlistModel = std::make_unique<SqueezeBoxPlaylistModel>(&_manager, _player.get(), this);
+    _player->setPreferredPlayerId(_startPlayer ? _squeezelite.playerId() : QString());
+    connect(&_squeezelite, &SqueezeLiteProcess::errorOccured, _player.get(), &PlayerInterface::errorOccured);
 }
 
 void SqueezeBoxPlugin::updateConig(QVariantMap settings)
@@ -45,6 +47,17 @@ void SqueezeBoxPlugin::updateConig(QVariantMap settings)
     int port = settings.value("port").toString().toInt();
 
     _manager.setConnectionSettings(host, port);
+
+    _startPlayer = settings.value("startplayer").toBool();
+    _squeezelite.setServer(host);
+    _squeezelite.setPlayerName(settings.value("playername").toString());
+
+    if (_player) _player->setPreferredPlayerId(_startPlayer ? _squeezelite.playerId() : QString());
+    if (_squeezelite.isRunning()) {
+        // arguments are fixed at launch: restart with the new server/name (or stop if disabled)
+        _squeezelite.stop();
+        if (_startPlayer) _squeezelite.start();
+    }
 }
 
 PlaylistModelInterface *SqueezeBoxPlugin::getPlaylistModel()
@@ -71,6 +84,8 @@ void SqueezeBoxPlugin::testConfig()
 
 void SqueezeBoxPlugin::activate()
 {
+    if (_startPlayer) _squeezelite.start();
+
     _manager.getVersion();
     _updateTimer.start();
 }
@@ -78,4 +93,5 @@ void SqueezeBoxPlugin::activate()
 void SqueezeBoxPlugin::deactivate()
 {
     _updateTimer.stop();
+    _squeezelite.stop();
 }

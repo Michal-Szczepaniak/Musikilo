@@ -115,6 +115,13 @@ void SqueezeBoxPlayer::setConsume(bool consume)
     Q_UNUSED(consume)
 }
 
+void SqueezeBoxPlayer::setPreferredPlayerId(QString id)
+{
+    if (_preferredPlayerId == id) return;
+    _preferredPlayerId = id;
+    _preferredSelected = false;
+}
+
 QVariantMap SqueezeBoxPlayer::getControls()
 {
     QVariantMap controls;
@@ -139,8 +146,6 @@ QVariantMap SqueezeBoxPlayer::getControls()
     for (QString player : _syncPlayers) {
         syncPlayers << _playerIds[player];
     }
-
-//    qDebug() << "Sync players: " << syncPlayers;
 
     controls["sync_players"] = syncPlayers;
 
@@ -236,7 +241,12 @@ void SqueezeBoxPlayer::onGotPlayers(QVector<SqueezeBoxManager::Player> players)
         _playerIds[_players[i].id] = i;
     }
 
-    if (_activePlayer == -1 && !_players.isEmpty()) {
+    if (!_preferredSelected && _playerIds.contains(_preferredPlayerId)) {
+        _preferredSelected = true;
+        _activePlayer = _playerIds[_preferredPlayerId];
+        _manager->setActivePlayer(_preferredPlayerId);
+        emit controlsChanged();
+    } else if (_activePlayer == -1 && !_players.isEmpty()) {
         _activePlayer = 0;
         _manager->setActivePlayer(_players[_activePlayer].id);
     }

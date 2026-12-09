@@ -39,6 +39,8 @@ public:
     bool getConsume() const;
     void setConsume(bool consume);
 
+    void setPreferredPlayerId(QString id);
+
     QVariantMap getControls();
     void setControls(QVariantMap controls);
 
@@ -56,6 +58,8 @@ private:
     int _activePlayer = -1;
     Status _status{};
     QStringList _syncPlayers{};
+    QString _preferredPlayerId{};
+    bool _preferredSelected = false;
 };
 
 #endif // SQUEEZEBOXPLAYER_H

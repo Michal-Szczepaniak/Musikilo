@@ -420,6 +420,33 @@
         <source>Port</source>
         <translation>Port</translation>
     </message>
+    <message>
+        <source>Also start a player</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Runs squeezelite so this device plays (and syncs) as a Squeezebox player</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Player name</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SqueezeLiteProcess</name>
+    <message>
+        <source>squeezelite is not installed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>squeezelite exited (code %1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not start squeezelite: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SubsonicSettingsDialog</name>
