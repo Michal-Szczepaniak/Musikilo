@@ -6,7 +6,7 @@ KodiPlayer::KodiPlayer(KodiManager *manager, QObject *parent) : PlayerInterface(
     connect(manager, &KodiManager::gotStatus, this, &KodiPlayer::onGotStatus);
 }
 
-QMediaPlayer::State KodiPlayer::getState()
+PlaybackState KodiPlayer::getState()
 {
     if (_status.playing) {
         return QMediaPlayer::PlayingState;

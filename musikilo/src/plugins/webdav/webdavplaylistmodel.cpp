@@ -19,12 +19,20 @@
 
 #include "webdavplaylistmodel.h"
 
+#include <cstdlib>
+
 WebDavPlaylistModel::WebDavPlaylistModel(QWebdav *webdav, WebDavPlayer *player, QObject *parent) : PlaylistModelInterface(parent), _webdav(webdav), _player(player)
 {
-    connect(&_parser, &QWebdavDirParser::finished, this, &WebDavPlaylistModel::addFilesToPlaylist);
-    connect(&_parser, &QWebdavDirParser::errorChanged, this, &WebDavPlaylistModel::errorOccured);
-    connect(&_playParser, &QWebdavDirParser::finished, this, &WebDavPlaylistModel::playFiles);
-    connect(&_playParser, &QWebdavDirParser::errorChanged, this, &WebDavPlaylistModel::errorOccured);
+    connect(&_addScan.parser, &QWebdavDirParser::finished, this, &WebDavPlaylistModel::addFilesToPlaylist);
+    connect(&_playScan.parser, &QWebdavDirParser::finished, this, &WebDavPlaylistModel::playFiles);
+
+    for (Scan *scan : {&_addScan, &_playScan}) {
+        connect(&scan->parser, &QWebdavDirParser::errorChanged, this, [this, scan](const QString &error) {
+            scan->failed = true;
+            emit errorOccured(error);
+        });
+    }
+
     connect(_player, &WebDavPlayer::stateChanged, this, &WebDavPlaylistModel::onStateChanged);
 }
 
@@ -50,24 +58,12 @@ void WebDavPlaylistModel::play(int index)
 
 void WebDavPlaylistModel::addSong(QString song)
 {
-    bool isDir = song.endsWith('/');
-
-    if(isDir) {
-        _parser.listDirectory(_webdav, song, 100);
-    } else {
-        _parser.listItem(_webdav, song);
-    }
+    startScan(_addScan, song);
 }
 
 void WebDavPlaylistModel::playSong(QString song)
 {
-    bool isDir = song.endsWith('/');
-
-    if(isDir) {
-        _playParser.listDirectory(_webdav, song, 100);
-    } else {
-        _playParser.listItem(_webdav, song);
-    }
+    startScan(_playScan, song);
 }
 
 void WebDavPlaylistModel::nextSong()
@@ -79,7 +75,7 @@ void WebDavPlaylistModel::nextSong()
     }
 
     if (_player->getShuffle()) {
-        play(qrand() % rowCount());
+        play(std::rand() % rowCount());
     } else if (_player->getConsume() && _lastIndex < rowCount()) {
         play(_lastIndex);
     } else if (_lastIndex+1 < rowCount()) {
@@ -98,7 +94,7 @@ void WebDavPlaylistModel::prevSong()
     }
 
     if (_player->getShuffle()) {
-        play(qrand() % rowCount());
+        play(std::rand() % rowCount());
     } else if (_lastIndex - 1 >= 0) {
         play(_lastIndex - 1);
     }
@@ -151,48 +147,65 @@ QHash<int, QByteArray> WebDavPlaylistModel::roleNames() const
     return roles;
 }
 
-void WebDavPlaylistModel::addFilesToPlaylist()
+void WebDavPlaylistModel::startScan(Scan &scan, const QString &path)
 {
-    QList<QWebdavItem> list = _parser.getList();
-    QList<QWebdavItem> playlistFiles{};
+    if (scan.parser.isBusy()) return;
 
-    std::sort(list.begin(), list.end(), &WebDavPlaylistModel::sortFiles);
+    scan.directories.clear();
+    scan.files.clear();
+    scan.failed = false;
 
-    QWebdavItem item;
-    foreach(item, list) {
-        if (item.mimeType().startsWith("audio")) {
-            playlistFiles << item;
+    if (path.endsWith('/')) {
+        scan.parser.listDirectory(_webdav, path, 1);
+    } else {
+        scan.parser.listItem(_webdav, path);
+    }
+}
+
+bool WebDavPlaylistModel::continueScan(Scan &scan)
+{
+    const QList<QWebdavItem> items = scan.parser.getList();
+    for (const QWebdavItem &item : items) {
+        if (item.isDir()) {
+            if (item.path() != scan.parser.path()) scan.directories << item.path();
+        } else if (item.mimeType().startsWith("audio")) {
+            scan.files << item;
         }
     }
 
-    beginInsertRows(QModelIndex(), rowCount(), rowCount()+playlistFiles.count()-1);
-    _entries.append(playlistFiles);
-    endInsertRows();
+    while (!scan.directories.isEmpty()) {
+        if (scan.parser.listDirectory(_webdav, scan.directories.takeFirst(), 1)) return false;
+    }
 
+    std::sort(scan.files.begin(), scan.files.end(), &WebDavPlaylistModel::sortFiles);
+
+    if (scan.files.isEmpty() && !scan.failed) emit errorOccured(tr("No audio files found"));
+
+    return true;
+}
+
+void WebDavPlaylistModel::appendFiles(const QList<QWebdavItem> &files)
+{
+    if (files.isEmpty()) return;
+
+    beginInsertRows(QModelIndex(), rowCount(), rowCount() + files.count() - 1);
+    _entries.append(files);
+    endInsertRows();
+}
+
+void WebDavPlaylistModel::addFilesToPlaylist()
+{
+    if (!continueScan(_addScan)) return;
+
+    appendFiles(_addScan.files);
 }
 
 void WebDavPlaylistModel::playFiles()
 {
-    QList<QWebdavItem> list = _playParser.getList();
-    QList<QWebdavItem> playlistFiles{};
+    if (!continueScan(_playScan)) return;
 
-    std::sort(list.begin(), list.end(), &WebDavPlaylistModel::sortFiles);
-
-    QWebdavItem item;
-    foreach(item, list) {
-        if (item.mimeType().startsWith("audio")) {
-            playlistFiles << item;
-        }
-    }
-
-    beginInsertRows(QModelIndex(), rowCount(), rowCount()+playlistFiles.count()-1);
-    _entries.append(playlistFiles);
-    endInsertRows();
-
-    _lastIndex = 0;
-    emit currentIndexChanged(0);
-
-    _player->play(_entries.first().path());
+    appendFiles(_playScan.files);
+    play(0);
 }
 
 void WebDavPlaylistModel::onStateChanged()
@@ -208,7 +221,7 @@ void WebDavPlaylistModel::onStateChanged()
         }
 
         if (_player->getShuffle()) {
-            play(qrand() % rowCount());
+            play(std::rand() % rowCount());
         } else if (_player->getConsume() && _lastIndex < rowCount()) {
             play(_lastIndex);
         } else if (_lastIndex+1 < rowCount()) {
@@ -221,8 +234,10 @@ void WebDavPlaylistModel::onStateChanged()
 
 bool WebDavPlaylistModel::sortFiles(const QWebdavItem &a, const QWebdavItem &b)
 {
-    QStringList pa = a.path().split('/', QString::SkipEmptyParts);
-    QStringList pb = b.path().split('/', QString::SkipEmptyParts);
+    QStringList pa = a.path().split('/');
+    QStringList pb = b.path().split('/');
+    pa.removeAll(QString());
+    pb.removeAll(QString());
     QString aName = pa.back();
     QString bName = pb.back();
     pa.pop_back();

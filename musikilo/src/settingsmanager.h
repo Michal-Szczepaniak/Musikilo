@@ -1,6 +1,7 @@
 #ifndef SETTINGSMANAGER_H
 #define SETTINGSMANAGER_H
 
+#include "passwordcipher.h"
 #include "plugininterface.h"
 
 #include <QObject>
@@ -38,12 +39,16 @@ signals:
     void pluginReady();
 
 private:
+    QVariantMap loadPluginSettings(QString pluginCode, bool *passwordReadable);
+    bool savePluginSettings(QString pluginCode, QVariantMap settings);
+    void encryptSavedPasswords();
     void createPlugins();
     void createPlugin(QString code);
     PluginInterface* getPlugin(QString code);
 
 private:
     QSettings _settings;
+    PasswordCipher _cipher;
     QStringList _pluginList;
     QMap<QString, PluginInterface*> _plugins;
     QString _currentPlugin = "";

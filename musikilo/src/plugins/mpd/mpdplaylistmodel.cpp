@@ -31,7 +31,7 @@ QVariant MPDPlaylistModel::data(const QModelIndex &index, int role) const
     if (role == Name) {
         QString second;
         if (file->getTitle().isEmpty()) {
-            QFileInfo info = file->getFileUri();
+            QFileInfo info(file->getFileUri());
             second = info.baseName();
         } else {
             QString artist = !file->getArtist().isEmpty() ? file->getArtist() : !file->getAlbumArtist().isEmpty() ? file->getAlbumArtist() : tr("Unknown");

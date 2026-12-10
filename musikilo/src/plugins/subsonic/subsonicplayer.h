@@ -6,6 +6,7 @@
 #include <QObject>
 #include <QSettings>
 
+#include <src/audioplayer.h>
 #include <src/playerinterface.h>
 
 class SubsonicPlayer : public PlayerInterface
@@ -16,7 +17,7 @@ class SubsonicPlayer : public PlayerInterface
 public:
     explicit SubsonicPlayer(SubsonicManager *manager, QObject *parent = nullptr);
 
-    QMediaPlayer::State getState();
+    PlaybackState getState();
 
     void play(QString id);
     void play();
@@ -49,7 +50,7 @@ public slots:
 
 private:
     SubsonicManager *_manager;
-    QMediaPlayer _mediaPlayer;
+    AudioPlayer _mediaPlayer;
     QSettings _settings;
     PlaylistItem _song;
 };

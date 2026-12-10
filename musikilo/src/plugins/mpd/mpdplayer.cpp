@@ -34,7 +34,7 @@ MPDPlayer::MPDPlayer(NetworkAccess *mpd, QObject *parent) : PlayerInterface(pare
                                                 })).toMap();
 }
 
-QMediaPlayer::State MPDPlayer::getState()
+PlaybackState MPDPlayer::getState()
 {
     MPD_PLAYBACK_STATE state = _mpdStatus->getPlaybackStatus();
 
@@ -85,7 +85,7 @@ void MPDPlayer::setPosition(qint64 position)
 QString MPDPlayer::getTitle()
 {
     if (_mpdStatus->getTitle().isEmpty()) {
-        QFileInfo path = _mpdStatus->getURI();
+        QFileInfo path(_mpdStatus->getURI());
         return path.baseName();
     }
     return _mpdStatus->getTitle();

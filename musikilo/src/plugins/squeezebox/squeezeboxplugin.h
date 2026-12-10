@@ -32,15 +32,15 @@ public:
 signals:
 
 private:
-    std::unique_ptr<SqueezeBoxFileModel> _fileModel;
-    std::unique_ptr<SqueezeBoxPlaylistModel> _playlistModel;
-    std::unique_ptr<SqueezeBoxPlayer> _player;
     SqueezeBoxManager _manager;
     SqueezeLiteProcess _squeezelite;
     bool _startPlayer = false;
     QTimer _readyTimer;
     QTimer _updateTimer;
     bool _testPending = false;
+    std::unique_ptr<SqueezeBoxFileModel> _fileModel;
+    std::unique_ptr<SqueezeBoxPlaylistModel> _playlistModel;
+    std::unique_ptr<SqueezeBoxPlayer> _player;
 };
 
 #endif // SQUEEZEBOXPLUGIN_H

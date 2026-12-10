@@ -39,6 +39,14 @@ MPDPlugin::MPDPlugin(QObject *parent) : PluginInterface(parent), _mpdThread(new 
     });
 }
 
+MPDPlugin::~MPDPlugin()
+{
+    QMetaObject::invokeMethod(&_mpd, [this]() { _mpd.moveToThread(thread()); }, Qt::BlockingQueuedConnection);
+
+    _mpdThread->quit();
+    _mpdThread->wait();
+}
+
 void MPDPlugin::initialize(QVariantMap settings)
 {
     updateConig(settings);

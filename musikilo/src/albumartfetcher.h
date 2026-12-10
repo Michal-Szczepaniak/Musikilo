@@ -16,7 +16,7 @@ signals:
     void gotAlbumArt(QString url);
 
 private slots:
-    void onSongInfo(QNetworkReply *reply);
+    void onSearchFinished(QNetworkReply *reply);
 
 private:
     QNetworkAccessManager _manager;

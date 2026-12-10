@@ -9,7 +9,6 @@
 #include <QJsonObject>
 #include <QTimer>
 #include <QUrlQuery>
-#include <QDomDocument>
 
 class SubsonicManager : public QObject
 {
@@ -22,6 +21,11 @@ public:
         LIST_DIRECTORY,
         SONG,
         FILE,
+        ARTIST,
+        ALBUM,
+        LIST_ARTIST,
+        LIST_ALBUM,
+        SEARCH,
     };
 
     enum FileType {
@@ -50,6 +54,7 @@ public:
 
     void getFilesList(QString path);
     void listDirectory(QString path);
+    void search(QString query);
     QNetworkRequest getStreamRequest(QString id);
     void getSong(QString id);
     void ping();
@@ -74,17 +79,27 @@ private:
     int _connectionType;
     QNetworkAccessManager _manager;
     QVector<File> _filesCache;
+    bool _hasDirectories = true;
 
     void makeRequest(Command command, QUrlQuery parameters = {});
     QString getCommandPath(Command command);
     FileType fileTypeFromString(QString type);
     QString fileTypeName(FileType type);
 
-    void onGotIndexes(QDomDocument result);
-    void onGotMusicDirectory(QDomDocument result);
-    void onListDirectory(QDomDocument result);
-    void onGotSong(QDomDocument result);
-    void onGotFile(QDomDocument result);
+    PlaylistItem playlistItemFromJson(const QJsonObject &song);
+    QUrl makeUrl(QString path, QUrlQuery parameters);
+
+    void onGotIndexes(QJsonObject result);
+    void onGotMusicDirectory(QJsonObject result);
+    void onListDirectory(QJsonObject result);
+    void onGotSong(QJsonObject result);
+    void onGotFile(QJsonObject result);
+    void onGotArtist(QJsonObject result);
+    void onGotAlbum(QJsonObject result);
+    void onListArtist(QJsonObject result);
+    void onListAlbum(QJsonObject result);
+    void onGotSearch(QJsonObject result);
+    bool isArtist(QString id) const;
 };
 
 #endif // SUBSONICMANAGER_H

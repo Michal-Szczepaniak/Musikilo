@@ -30,6 +30,7 @@
 class FileModel : public QAbstractListModel
 {
     Q_OBJECT
+    Q_PROPERTY(bool searchable READ isSearchable NOTIFY searchableChanged)
 public:
     explicit FileModel(SettingsManager *settingsManager, QObject *parent = nullptr);
 
@@ -44,9 +45,13 @@ public:
     QVariant data(const QModelIndex & index, int role = Qt::DisplayRole) const;
 
     Q_INVOKABLE void getFilesList(QString path);
+    Q_INVOKABLE void search(QString query);
+
+    bool isSearchable() const;
 
 signals:
     void errorOccured(QString error);
+    void searchableChanged();
 
 public slots:
     void onPluginChange();

@@ -3,7 +3,7 @@
 
 #include <src/playerinterface.h>
 
-#include <QMediaPlayer>
+#include <src/audioplayer.h>
 #include <QSettings>
 
 class FilePlayer : public PlayerInterface
@@ -12,7 +12,7 @@ class FilePlayer : public PlayerInterface
 public:
     FilePlayer(QObject *parent = nullptr);
 
-    QMediaPlayer::State getState();
+    PlaybackState getState();
 
     void play(QString path);
     void play();
@@ -41,7 +41,7 @@ public:
     void setControls(QVariantMap controls);
 
 private:
-    QMediaPlayer _mediaPlayer;
+    AudioPlayer _mediaPlayer;
     QSettings _settings;
 };
 

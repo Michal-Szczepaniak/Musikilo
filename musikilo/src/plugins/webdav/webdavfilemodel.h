@@ -22,7 +22,6 @@
 
 #include <QObject>
 
-#include <QMediaContent>
 #include <qwebdav.h>
 #include <qwebdavdirparser.h>
 #include <qwebdavitem.h>
@@ -39,6 +38,8 @@ public:
     QVariant data(const QModelIndex & index, int role = Qt::DisplayRole) const;
 
     void getFilesList(QString path);
+    bool isSearchable() const { return true; };
+    void search(QString query);
 
 protected:
     QHash<int, QByteArray> roleNames() const;
@@ -46,18 +47,17 @@ protected:
 signals:
     void gotFilesList();
     void gotAudioFile(QWebdavItem item);
-    void gotMediaContent(QMediaContent content);
 
 public slots:
     void addFilesToList();
     void replySkipRead();
-    void getMediaContent(QString path);
 
 private:
     QList<QWebdavItem> _filesList;
 
     QWebdav* _webdav;
     QWebdavDirParser _parser;
+    bool _searching = false;
 
     QString getPreviousPath(QWebdavItem item);
 };

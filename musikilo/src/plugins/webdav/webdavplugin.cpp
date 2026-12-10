@@ -69,7 +69,9 @@ void WebDavPlugin::checkFinished()
     QNetworkReply* reply = qobject_cast<QNetworkReply*>(QObject::sender());
 
     if (reply->error() != QNetworkReply::NoError) {
-        qWarning() << "WebDavPlugin test error: " << reply->errorString();
+        qWarning() << "WebDavPlugin test error: " << reply->errorString() << reply->error()
+                   << reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        qWarning().noquote() << "Server response:" << reply->readAll();
         emit testFailed(reply->errorString());
     } else {
         emit testSucceeded();

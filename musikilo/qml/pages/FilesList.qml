@@ -29,6 +29,7 @@ Item {
         target: settingsManager
 
         onPluginReady: {
+            searchField.text = "";
             fileModel.getFilesList('/');
         }
     }
@@ -43,10 +44,26 @@ Item {
             title: qsTr("Files list")
         }
 
+        SearchField {
+            id: searchField
+            anchors.top: header.bottom
+            width: parent.width
+            visible: fileModel.searchable
+            placeholderText: qsTr("Search")
+            inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+
+            EnterKey.enabled: text.trim().length > 0
+            EnterKey.iconSource: "image://theme/icon-m-search"
+            EnterKey.onClicked: {
+                fileModel.search(text);
+                focus = false;
+            }
+        }
+
         SilicaListView {
             id: filesList
             model: fileModel
-            anchors.top: header.bottom
+            anchors.top: searchField.visible ? searchField.bottom : header.bottom
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom

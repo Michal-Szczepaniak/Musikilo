@@ -27,10 +27,10 @@ public:
     void deactivate();
 
 private:
+    QString _path{};
     std::unique_ptr<FileFileModel> _fileModel;
     std::unique_ptr<FilePlaylistModel> _playlistModel;
     std::unique_ptr<FilePlayer> _player;
-    QString _path{};
 };
 
 #endif // FILEPLUGIN_H

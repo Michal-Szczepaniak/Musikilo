@@ -13,6 +13,7 @@ class MPDPlugin : public PluginInterface
     Q_OBJECT
 public:
     explicit MPDPlugin(QObject *parent = nullptr);
+    ~MPDPlugin();
 
     void initialize(QVariantMap settings);
     void updateConig(QVariantMap settings);
@@ -31,13 +32,13 @@ signals:
 private slots:
 
 private:
-    std::unique_ptr<MPDFileModel> _fileModel;
-    std::unique_ptr<MPDPlaylistModel> _playlistModel;
-    std::unique_ptr<MPDPlayer> _player;
     QThread *_mpdThread;
     NetworkAccess _mpd;
     bool _testPending;
     QTimer _timeoutTimer;
+    std::unique_ptr<MPDFileModel> _fileModel;
+    std::unique_ptr<MPDPlaylistModel> _playlistModel;
+    std::unique_ptr<MPDPlayer> _player;
 };
 
 #endif // MPDPLUGIN_H

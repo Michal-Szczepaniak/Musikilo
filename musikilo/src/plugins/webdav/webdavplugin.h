@@ -30,11 +30,11 @@ private slots:
     void checkFinished();
 
 private:
+    QWebdav _webdav;
+    QTimer _readyTimer;
     std::unique_ptr<WebDavFileModel> _fileModel;
     std::unique_ptr<WebDavPlaylistModel> _playlistModel;
     std::unique_ptr<WebDavPlayer> _player;
-    QWebdav _webdav;
-    QTimer _readyTimer;
 };
 
 #endif // WEBDAVPLUGIN_H

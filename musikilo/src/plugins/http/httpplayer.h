@@ -3,7 +3,7 @@
 
 #include <src/playerinterface.h>
 
-#include <QMediaPlayer>
+#include <src/audioplayer.h>
 #include <QSettings>
 
 class HttpPlayer : public PlayerInterface
@@ -12,7 +12,7 @@ class HttpPlayer : public PlayerInterface
 public:
     HttpPlayer(QObject *parent = nullptr);
 
-    QMediaPlayer::State getState();
+    PlaybackState getState();
 
     void setPath(QString path);
 
@@ -42,7 +42,7 @@ public:
     void setControls(QVariantMap controls);
 
 private:
-    QMediaPlayer _mediaPlayer;
+    AudioPlayer _mediaPlayer;
     QString _path;
 };
 

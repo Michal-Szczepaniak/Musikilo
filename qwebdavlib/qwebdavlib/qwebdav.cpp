@@ -179,7 +179,11 @@ void QWebdav::replyFinished(QNetworkReply* reply)
 #endif
 
     disconnect(reply, SIGNAL(readyRead()), this, SLOT(replyReadyRead()));
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+    disconnect(reply, SIGNAL(errorOccurred(QNetworkReply::NetworkError)), this, SLOT(replyError(QNetworkReply::NetworkError)));
+#else
     disconnect(reply, SIGNAL(error(QNetworkReply::NetworkError)), this, SLOT(replyError(QNetworkReply::NetworkError)));
+#endif
 
     QIODevice* dataIO = m_inDataDevices.value(reply, 0);
     if (dataIO != 0) {
@@ -189,6 +193,9 @@ void QWebdav::replyFinished(QNetworkReply* reply)
         delete dataIO;
     }
     m_inDataDevices.remove(reply);
+
+    if (reply == m_authenticator_lastReply)
+        m_authenticator_lastReply = 0;
 
     QMetaObject::invokeMethod(this,"replyDeleteLater", Qt::QueuedConnection, Q_ARG(QNetworkReply*, reply));
 }
@@ -239,10 +246,7 @@ void QWebdav::provideAuthenication(QNetworkReply *reply, QAuthenticator *authent
 #endif
 
     if (reply == m_authenticator_lastReply) {
-        reply->abort();
-        emit errorChanged("WebDAV server requires authentication. Check WebDAV share settings!");
-        reply->deleteLater();
-        reply=0;
+        return;
     }
 
     m_authenticator_lastReply = reply;
@@ -266,8 +270,8 @@ void QWebdav::sslErrors(QNetworkReply *reply, const QList<QSslError> &errors)
         reply->ignoreSslErrors();
     } else {
         // user has to check the SSL certificate and has to accept manually
+        qDebug() << "WebDAV SSL errors:" << errors;
         emit checkSslCertifcate(errors);
-        reply->abort();
     }
 }
 
@@ -407,6 +411,43 @@ QNetworkReply* QWebdav::search(const QString& path, const QString& q )
     return this->createRequest("SEARCH", req, query);
 }
 
+QString QWebdav::searchRootPath() const
+{
+    const QString legacyEndpoint = "/remote.php/webdav";
+
+    if (m_rootPath.contains("/remote.php/dav/files/"))
+        return m_rootPath;
+
+    int legacyIdx = m_rootPath.indexOf(legacyEndpoint);
+    if (legacyIdx == -1)
+        return QString();
+
+    return m_rootPath.left(legacyIdx) + "/remote.php/dav/files/" + m_username + m_rootPath.mid(legacyIdx + legacyEndpoint.size());
+}
+
+QNetworkReply* QWebdav::searchByName(const QString& name)
+{
+    const QString endpoint = "/remote.php/dav/";
+    const QString root = searchRootPath();
+    const int scopeIdx = root.indexOf(endpoint) + endpoint.size();
+
+    QByteArray query = "<?xml version=\"1.0\" encoding=\"utf-8\" ?>";
+    query += "<D:searchrequest xmlns:D=\"DAV:\"><D:basicsearch>";
+    query += "<D:select><D:prop><D:displayname/><D:getcontenttype/><D:resourcetype/><D:getlastmodified/><D:getcontentlength/></D:prop></D:select>";
+    query += "<D:from><D:scope><D:href>/" + root.mid(scopeIdx).toHtmlEscaped().toUtf8() + "</D:href><D:depth>infinity</D:depth></D:scope></D:from>";
+    query += "<D:where><D:like><D:prop><D:displayname/></D:prop><D:literal>%" + name.toHtmlEscaped().toUtf8() + "%</D:literal></D:like></D:where>";
+    query += "<D:orderby/>";
+    query += "</D:basicsearch></D:searchrequest>";
+
+    QUrl reqUrl(m_baseUrl);
+    reqUrl.setPath(root.left(scopeIdx));
+
+    QNetworkRequest req;
+    req.setUrl(reqUrl);
+
+    return createRequest("SEARCH", req, query);
+}
+
 QNetworkRequest QWebdav::getRequest(const QString& path)
 {
     QNetworkRequest req;
@@ -468,7 +509,11 @@ QNetworkReply* QWebdav::get(const QString& path, QIODevice* data, quint64 fromRa
     QNetworkReply* reply = QNetworkAccessManager::get(req);
     m_inDataDevices.insert(reply, data);
     connect(reply, SIGNAL(readyRead()), this, SLOT(replyReadyRead()));
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+    connect(reply, SIGNAL(errorOccurred(QNetworkReply::NetworkError)), this, SLOT(replyError(QNetworkReply::NetworkError)));
+#else
     connect(reply, SIGNAL(error(QNetworkReply::NetworkError)), this, SLOT(replyError(QNetworkReply::NetworkError)));
+#endif
 
     return reply;
 }
@@ -517,9 +562,9 @@ QNetworkReply* QWebdav::propfind(const QString& path, const QWebdav::PropNames& 
     {
         foreach (const QString key, props[ns])
             if (ns == "DAV:")
-                query += "<D:" + key + "/>";
+                query += QString("<D:" + key + "/>").toUtf8();
             else
-                query += "<" + key + " xmlns=\"" + ns + "\"/>";
+                query += QString("<" + key + " xmlns=\"" + ns + "\"/>").toUtf8();
     }
     query += "</D:prop>";
     query += "</D:propfind>";
@@ -553,13 +598,13 @@ QNetworkReply* QWebdav::proppatch(const QString& path, const QWebdav::PropValues
 
         for (i = props[ns].constBegin(); i != props[ns].constEnd(); ++i) {
             if (ns == "DAV:") {
-                query += "<D:" + i.key() + ">";
-                query += i.value().toString();
-                query += "</D:" + i.key() + ">" ;
+                query += QString("<D:" + i.key() + ">").toUtf8();
+                query += i.value().toString().toUtf8();
+                query += QString("</D:" + i.key() + ">").toUtf8();
             } else {
-                query += "<" + i.key() + " xmlns=\"" + ns + "\">";
-                query += i.value().toString();
-                query += "</" + i.key() + " xmlns=\"" + ns + "\"/>";
+                query += QString("<" + i.key() + " xmlns=\"" + ns + "\">").toUtf8();
+                query += i.value().toString().toUtf8();
+                query += QString("</" + i.key() + " xmlns=\"" + ns + "\"/>").toUtf8();
             }
         }
     }

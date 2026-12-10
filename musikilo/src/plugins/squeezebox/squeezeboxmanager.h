@@ -36,6 +36,13 @@ public:
         SYNC,
         DELETE,
         VERSION,
+        SEARCH_ARTISTS,
+        SEARCH_ALBUMS,
+        SEARCH_TRACKS,
+        ARTIST_ALBUMS,
+        ALBUM_TRACKS,
+        ADD_LIBRARY_ITEM,
+        PLAY_LIBRARY_ITEM,
     };
 
     struct Request {
@@ -90,6 +97,7 @@ public:
 
     void getFilesList(QString path);
     void getMusicFolder();
+    void search(QString query);
     void getStatus();
     void getPlayers(int count = 0);
     void setActivePlayer(QString id);
@@ -119,6 +127,7 @@ signals:
     void errorOccured(QString error);
     void gotMusicFolder(QVector<File> folder);
     void gotTopMusicFolder(File folder);
+    void gotLibraryItems(QVector<File> items, QString parentPath);
     void gotStatus(Status status);
     void gotPlayers(QVector<Player> players);
     void gotPlaylist(QVector<Song> playlist);
@@ -137,6 +146,10 @@ private:
     int _port;
     QNetworkAccessManager _manager;
     QString _currentPlayerId{};
+    QString _searchQuery{};
+    QString _albumParentPath{};
+    QVector<File> _searchResults{};
+    int _searchRequestId = 0;
 
     void makeRequest(Command command, QString playerId = "0", QStringList parameters = {});
     QStringList getCommand(Command command);
@@ -150,6 +163,11 @@ private:
     void onGotPlayers(QJsonObject result);
     void onGotPlaylist(QJsonObject result);
     void onGotSyncPlayers(QJsonObject result, QStringList params);
+    void makeSearchRequest(Command command);
+    static QString libraryFilter(QString path);
+    static QVector<File> artistsFromJson(QJsonObject result);
+    static QVector<File> albumsFromJson(QJsonObject result);
+    static QVector<File> tracksFromJson(QJsonObject result);
 };
 
 #endif // SQUEEZEBOXMANAGER_H

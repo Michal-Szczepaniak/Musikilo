@@ -18,6 +18,8 @@ public:
     QVariant data(const QModelIndex & index, int role = Qt::DisplayRole) const;
 
     void getFilesList(QString path);
+    bool isSearchable() const { return true; };
+    void search(QString query);
 
 protected:
     QHash<int, QByteArray> roleNames() const;

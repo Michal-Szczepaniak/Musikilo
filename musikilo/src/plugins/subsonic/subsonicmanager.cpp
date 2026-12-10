@@ -30,7 +30,12 @@ void SubsonicManager::getFilesList(QString path)
 
     QUrlQuery q;
     q.addQueryItem("id", path);
-    makeRequest(MUSIC_DIRECTORY, q);
+
+    if (_hasDirectories) {
+        makeRequest(MUSIC_DIRECTORY, q);
+    } else {
+        makeRequest(isArtist(path) ? ARTIST : ALBUM, q);
+    }
 }
 
 void SubsonicManager::listDirectory(QString path)
@@ -45,31 +50,29 @@ void SubsonicManager::listDirectory(QString path)
         }
     }
 
-    makeRequest(LIST_DIRECTORY, q);
+    if (_hasDirectories) {
+        makeRequest(LIST_DIRECTORY, q);
+    } else {
+        makeRequest(isArtist(path) ? LIST_ARTIST : LIST_ALBUM, q);
+    }
+}
+
+void SubsonicManager::search(QString query)
+{
+    QUrlQuery q;
+    q.addQueryItem("query", QString::fromLatin1(QUrl::toPercentEncoding(query)));
+    q.addQueryItem("artistCount", "50");
+    q.addQueryItem("albumCount", "50");
+    q.addQueryItem("songCount", "100");
+    makeRequest(SEARCH, q);
 }
 
 QNetworkRequest SubsonicManager::getStreamRequest(QString id)
 {
-    QString path = "/rest/stream";
-
     QUrlQuery parameters;
-    parameters.addQueryItem("u", _username);
-    QString salt = QUuid::createUuid().toString().remove('{').remove('}').left(8);
-    parameters.addQueryItem("s", salt);
-    parameters.addQueryItem("t", QCryptographicHash::hash((_password + salt).toLatin1(), QCryptographicHash::Md5).toHex());
-    parameters.addQueryItem("v", "1.13.0");
-    parameters.addQueryItem("c", "Musikilo");
     parameters.addQueryItem("id", id);
 
-    QUrl url;
-    url.setHost(_host);
-    url.setPort(_port);
-    url.setPath(path);
-    url.setQuery(parameters);
-    url.setScheme(_connectionType == 1 ? "https" : "http");
-
-    QNetworkRequest request(url);
-    return request;
+    return QNetworkRequest(makeUrl(_path + "/rest/stream", parameters));
 }
 
 void SubsonicManager::getSong(QString id)
@@ -92,28 +95,25 @@ void SubsonicManager::onRequestFinished(QNetworkReply *reply)
         return;
     }
 
-    QString error;
-    QString xml = reply->readAll();
-
-    QDomDocument doc;
-    doc.setContent(xml, &error);
-    if (!error.isEmpty()) {
-        emit errorOccured(error);
-        qDebug() << "Error: " << error;
-        qDebug() << xml;
+    QJsonParseError error;
+    QByteArray data = reply->readAll();
+    QJsonObject result = QJsonDocument::fromJson(data, &error).object()["subsonic-response"].toObject();
+    if (error.error != QJsonParseError::NoError) {
+        emit errorOccured(error.errorString());
+        qDebug() << "Error: " << error.errorString();
+        qDebug() << data;
         return;
     }
 
-    QDomNodeList errorNodes = doc.elementsByTagName("error");
-
-    if (!errorNodes.isEmpty()) {
-        QDomElement errorElement = errorNodes.at(0).toElement();
-        qDebug() << "Error: " << errorElement.attribute("message");
-        emit errorOccured(errorElement.attribute("message"));
+    if (result["status"].toString() != "ok") {
+        QString message = result["error"].toObject()["message"].toString();
+        if (message.isEmpty()) message = tr("Unexpected server response");
+        qDebug() << "Error: " << message << data;
+        emit errorOccured(message);
         return;
     }
 
-    qDebug() << xml;
+    qDebug() << data;
 
     int command = QUrlQuery(reply->url().query()).queryItemValue("cid").toInt();
     QString prefix = "/rest/";
@@ -123,46 +123,67 @@ void SubsonicManager::onRequestFinished(QNetworkReply *reply)
         emit gotPing();
         return;
     case INDEXES:
-        emit onGotIndexes(doc);
+        emit onGotIndexes(result);
         return;
     case MUSIC_DIRECTORY:
-        emit onGotMusicDirectory(doc);
+        emit onGotMusicDirectory(result);
         return;
     case LIST_DIRECTORY:
-        emit onListDirectory(doc);
+        emit onListDirectory(result);
         return;
     case SONG:
-        emit onGotSong(doc);
+        emit onGotSong(result);
         return;
     case FILE:
-        emit onGotFile(doc);
+        emit onGotFile(result);
+        return;
+    case ARTIST:
+        onGotArtist(result);
+        return;
+    case ALBUM:
+        onGotAlbum(result);
+        return;
+    case LIST_ARTIST:
+        onListArtist(result);
+        return;
+    case LIST_ALBUM:
+        onListAlbum(result);
+        return;
+    case SEARCH:
+        onGotSearch(result);
         return;
     }
 }
 
 void SubsonicManager::makeRequest(Command command, QUrlQuery parameters)
 {
-    QString path = _path + "/rest/" + getCommandPath(command);
+    parameters.addQueryItem("f", "json");
+    parameters.addQueryItem("cid", QString::number(command));
 
+    QUrl url = makeUrl(_path + "/rest/" + getCommandPath(command), parameters);
+
+    qDebug() << "Request: " << url;
+
+    _manager.get(QNetworkRequest(url));
+}
+
+QUrl SubsonicManager::makeUrl(QString path, QUrlQuery parameters)
+{
     parameters.addQueryItem("u", _username);
     QString salt = QUuid::createUuid().toString().remove('{').remove('}').left(8);
     parameters.addQueryItem("s", salt);
     parameters.addQueryItem("t", QCryptographicHash::hash((_password + salt).toLatin1(), QCryptographicHash::Md5).toHex());
     parameters.addQueryItem("v", "1.13.0");
     parameters.addQueryItem("c", "Musikilo");
-    parameters.addQueryItem("cid", QString::number(command));
 
     QUrl url;
     url.setHost(_host);
-    url.setPort(_port);
+    if (_port > 0) url.setPort(_port);
     url.setPath(path);
     url.setQuery(parameters);
     url.setScheme(_connectionType == 1 ? "https" : "http");
 
-    qDebug() << "Request: " << url;
-
-    QNetworkRequest request(url);
-    _manager.get(request);
+    return url;
 }
 
 QString SubsonicManager::getCommandPath(Command command)
@@ -178,6 +199,14 @@ QString SubsonicManager::getCommandPath(Command command)
     case SONG:
     case FILE:
         return "getSong";
+    case ARTIST:
+    case LIST_ARTIST:
+        return "getArtist.view";
+    case ALBUM:
+    case LIST_ALBUM:
+        return "getAlbum.view";
+    case SEARCH:
+        return _hasDirectories ? "search2.view" : "search3.view";
     }
 
     return {};
@@ -206,28 +235,43 @@ QString SubsonicManager::fileTypeName(FileType type)
     }
 }
 
-void SubsonicManager::onGotIndexes(QDomDocument result)
+SubsonicManager::PlaylistItem SubsonicManager::playlistItemFromJson(const QJsonObject &song)
+{
+    return {
+        .id = song["id"].toVariant().toString(),
+        .title = song["title"].toString(),
+        .album = song["album"].toString(),
+        .artist = song["artist"].toString(),
+        .track = song["track"].toVariant().toString(),
+    };
+}
+
+void SubsonicManager::onGotIndexes(QJsonObject result)
 {
     QVector<File> filesList;
 
-    QDomNodeList folders = result.elementsByTagName("artist");
-    for (int i = 0; i < folders.count(); i++) {
-        QDomElement el = folders.at(i).toElement();
+    // Bandcamp implements neither getMusicDirectory nor the standard "indexes" key
+    _hasDirectories = result["type"].toString() != "BandcampServer";
 
-        filesList.append({
-            .name = el.attribute("name"),
-            .path = el.attribute("id"),
-            .type = FileType::Folder,
-        });
+    QJsonObject indexes = result[_hasDirectories ? "indexes" : "index"].toObject();
+    for (const QJsonValue &index : indexes["index"].toArray()) {
+        for (const QJsonValue &artist : index.toObject()["artist"].toArray()) {
+            QJsonObject el = artist.toObject();
+
+            filesList.append({
+                .name = el["name"].toString(),
+                .path = el["id"].toVariant().toString(),
+                .type = FileType::Folder,
+            });
+        }
     }
 
     _filesCache.clear();
-    QDomNodeList files = result.elementsByTagName("child");
-    for (int i = 0; i < files.count(); i++) {
-        QDomElement el = files.at(i).toElement();
+    for (const QJsonValue &child : indexes["child"].toArray()) {
+        QJsonObject el = child.toObject();
         File file = {
-            .name = el.attribute("title"),
-            .path = el.attribute("id"),
+            .name = el["title"].toString(),
+            .path = el["id"].toVariant().toString(),
             .type = FileType::Track,
         };
 
@@ -238,37 +282,26 @@ void SubsonicManager::onGotIndexes(QDomDocument result)
     emit gotFileList(filesList);
 }
 
-void SubsonicManager::onGotMusicDirectory(QDomDocument result)
+void SubsonicManager::onGotMusicDirectory(QJsonObject result)
 {
     QVector<File> filesList;
 
-    File parent;
-
-    QDomElement dir = result.elementsByTagName("directory").at(0).toElement();
-    if (dir.hasAttribute("parent")) {
-        parent = {
-            .name = "..",
-            .path = dir.attribute("parent"),
-            .type = FileType::Folder,
-        };
-    } else {
-        parent = {
-            .name = "..",
-            .path = "/",
-            .type = FileType::Folder,
-        };
-    }
+    QJsonObject dir = result["directory"].toObject();
+    File parent = {
+        .name = "..",
+        .path = dir.contains("parent") ? dir["parent"].toVariant().toString() : "/",
+        .type = FileType::Folder,
+    };
     filesList.append(parent);
 
     _filesCache.clear();
-    QDomNodeList files = result.elementsByTagName("child");
-    for (int i = 0; i < files.count(); i++) {
-        QDomElement el = files.at(i).toElement();
+    for (const QJsonValue &child : dir["child"].toArray()) {
+        QJsonObject el = child.toObject();
         File file = {
-            .name = el.attribute("title"),
-            .path = el.attribute("id"),
-            .type = el.attribute("isDir") == "true" ? FileType::Folder : FileType::Track,
-            };
+            .name = el["title"].toString(),
+            .path = el["id"].toVariant().toString(),
+            .type = el["isDir"].toBool() ? FileType::Folder : FileType::Track,
+        };
 
         filesList.append(file);
         _filesCache.append(file);
@@ -279,60 +312,156 @@ void SubsonicManager::onGotMusicDirectory(QDomDocument result)
     emit gotFileList(filesList);
 }
 
-void SubsonicManager::onListDirectory(QDomDocument result)
+void SubsonicManager::onListDirectory(QJsonObject result)
 {
     QList<PlaylistItem> playlist;
 
-    QDomNodeList files = result.elementsByTagName("child");
-    for (int i = 0; i < files.count(); i++) {
-        QDomElement el = files.at(i).toElement();
+    for (const QJsonValue &child : result["directory"].toObject()["child"].toArray()) {
+        QJsonObject el = child.toObject();
 
-        if (el.attribute("isDir") == "true") {
-            listDirectory(el.attribute("id"));
+        if (el["isDir"].toBool()) {
+            listDirectory(el["id"].toVariant().toString());
             continue;
         }
 
-        playlist.append({
-            .id = el.attribute("id"),
-            .title = el.attribute("title"),
-            .album = el.attribute("album"),
-            .artist = el.attribute("artist"),
-            .track = el.attribute("track"),
-        });
+        playlist.append(playlistItemFromJson(el));
     }
 
     emit gotTrackList(playlist);
 }
 
-void SubsonicManager::onGotSong(QDomDocument result)
+void SubsonicManager::onGotSong(QJsonObject result)
 {
-    PlaylistItem song;
-    QDomElement el = result.elementsByTagName("song").at(0).toElement();
-
-    song = {
-        .id = el.attribute("id"),
-        .title = el.attribute("title"),
-        .album = el.attribute("album"),
-        .artist = el.attribute("artist"),
-        .track = el.attribute("track"),
-    };
-
-    emit gotSong(song);
+    emit gotSong(playlistItemFromJson(result["song"].toObject()));
 }
 
-void SubsonicManager::onGotFile(QDomDocument result)
+void SubsonicManager::onGotFile(QJsonObject result)
+{
+    emit gotTrackList({playlistItemFromJson(result["song"].toObject())});
+}
+
+bool SubsonicManager::isArtist(QString id) const
+{
+    return id.startsWith("b:");
+}
+
+void SubsonicManager::onGotArtist(QJsonObject result)
+{
+    File parent = {
+        .name = "..",
+        .path = "/",
+        .type = FileType::Folder,
+    };
+    QVector<File> filesList{parent};
+
+    _filesCache.clear();
+    for (const QJsonValue &value : result["artist"].toObject()["album"].toArray()) {
+        QJsonObject album = value.toObject();
+
+        filesList.append({
+            .name = album["name"].toString(),
+            .path = album["id"].toString(),
+            .type = FileType::Folder,
+        });
+    }
+
+    filesList.append(parent);
+
+    emit gotFileList(filesList);
+}
+
+void SubsonicManager::onGotAlbum(QJsonObject result)
+{
+    QJsonObject album = result["album"].toObject();
+    File parent = {
+        .name = "..",
+        .path = album["artistId"].toString("/"),
+        .type = FileType::Folder,
+    };
+    QVector<File> filesList{parent};
+
+    _filesCache.clear();
+    for (const QJsonValue &value : album["song"].toArray()) {
+        QJsonObject song = value.toObject();
+        File file = {
+            .name = song["title"].toString(),
+            .path = song["id"].toString(),
+            .type = FileType::Track,
+        };
+
+        filesList.append(file);
+        _filesCache.append(file);
+    }
+
+    filesList.append(parent);
+
+    emit gotFileList(filesList);
+}
+
+void SubsonicManager::onGotSearch(QJsonObject result)
+{
+    QVector<File> filesList;
+    filesList.append({
+        .name = "..",
+        .path = "/",
+        .type = FileType::Folder,
+    });
+
+    QJsonObject searchResult = result[_hasDirectories ? "searchResult2" : "searchResult3"].toObject();
+    for (const QJsonValue &value : searchResult["artist"].toArray()) {
+        QJsonObject artist = value.toObject();
+
+        filesList.append({
+            .name = artist["name"].toString(),
+            .path = artist["id"].toVariant().toString(),
+            .type = FileType::Folder,
+        });
+    }
+
+    for (const QJsonValue &value : searchResult["album"].toArray()) {
+        QJsonObject album = value.toObject();
+        QString name = album[_hasDirectories ? "title" : "name"].toString();
+        QString artist = album["artist"].toString();
+
+        filesList.append({
+            .name = artist.isEmpty() ? name : name + " - " + artist,
+            .path = album["id"].toVariant().toString(),
+            .type = FileType::Folder,
+        });
+    }
+
+    _filesCache.clear();
+    for (const QJsonValue &value : searchResult["song"].toArray()) {
+        QJsonObject song = value.toObject();
+        QString name = song["title"].toString();
+        QString artist = song["artist"].toString();
+        File file = {
+            .name = artist.isEmpty() ? name : name + " - " + artist,
+            .path = song["id"].toVariant().toString(),
+            .type = FileType::Track,
+        };
+
+        filesList.append(file);
+        _filesCache.append(file);
+    }
+
+    emit gotFileList(filesList);
+}
+
+void SubsonicManager::onListArtist(QJsonObject result)
+{
+    for (const QJsonValue &album : result["artist"].toObject()["album"].toArray()) {
+        listDirectory(album.toObject()["id"].toString());
+    }
+}
+
+void SubsonicManager::onListAlbum(QJsonObject result)
 {
     QList<PlaylistItem> playlist;
 
-    QDomElement el = result.elementsByTagName("song").at(0).toElement();
+    for (const QJsonValue &song : result["album"].toObject()["song"].toArray()) {
+        playlist.append(playlistItemFromJson(song.toObject()));
+    }
 
-    playlist.append({
-        .id = el.attribute("id"),
-        .title = el.attribute("title"),
-        .album = el.attribute("album"),
-        .artist = el.attribute("artist"),
-        .track = el.attribute("track"),
-    });
-
-    emit gotTrackList(playlist);
+    if (!playlist.isEmpty()) emit gotTrackList(playlist);
 }

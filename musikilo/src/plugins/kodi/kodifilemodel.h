@@ -18,6 +18,8 @@ public:
     QVariant data(const QModelIndex & index, int role = Qt::DisplayRole) const;
 
     void getFilesList(QString path);
+    bool isSearchable() const { return true; };
+    void search(QString query);
 
 protected:
     QHash<int, QByteArray> roleNames() const;
@@ -25,6 +27,7 @@ protected:
 public slots:
     void onGotFileList(QVector<KodiManager::File> files);
     void onGotSources(QVector<KodiManager::File> sources);
+    void onGotSearchResults(QVector<KodiManager::File> results);
 
 private:
     KodiManager *_manager;

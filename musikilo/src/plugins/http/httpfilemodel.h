@@ -22,7 +22,6 @@
 
 #include <QObject>
 
-#include <QMediaContent>
 #include <src/filemodelinterface.h>
 
 class HttpFileModel : public FileModelInterface
@@ -36,6 +35,8 @@ public:
     QVariant data(const QModelIndex & index, int role = Qt::DisplayRole) const;
 
     void getFilesList(QString path) { Q_UNUSED(path) };
+    bool isSearchable() const { return false; };
+    void search(QString query) { Q_UNUSED(query) };
 
 protected:
     QHash<int, QByteArray> roleNames() const;

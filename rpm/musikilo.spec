@@ -8,7 +8,6 @@ License:    GPLv3
 URL:        http://verdanditeam.com/
 Source0:    %{name}-%{version}.tar.bz2
 Requires:   sailfishsilica-qt5 >= 0.10.9
-Requires:   libqofonoext-declarative
 Requires:   mpris-qt5-qml-plugin
 Obsoletes:  harbour-musikilo < 2.0.0
 BuildRequires: pkgconfig(sailfishapp) >= 1.0.2

@@ -62,11 +62,9 @@ void PlaylistModel::reset()
 {
     if (_playlistModel == nullptr) return;
 
-    beginResetModel();
     _player->stop();
     _playlistModel->reset();
     setCurrentIndex(-1);
-    endResetModel();
 }
 
 void PlaylistModel::addSong(QString path)
@@ -108,23 +106,31 @@ void PlaylistModel::remove(int index)
 
 void PlaylistModel::onPluginChange()
 {
-    auto plugin = _settingsManager->getCurrentPlugin();
-    if (plugin != nullptr) {
-        beginResetModel();
-        if (_playlistModel != nullptr) {
-            disconnect(_modelResetSigal);
-            disconnect(_errorOccuredSignal);
-            disconnect(_currentIndexChangedSignal);
-        }
-
-        _playlistModel = plugin->getPlaylistModel();
-        _modelResetSigal = connect(_playlistModel, &PlaylistModelInterface::modelReset, this, &PlaylistModel::modelReset);
-        _rowsInsertedSigal = connect(_playlistModel, &PlaylistModelInterface::rowsInserted, this, &PlaylistModel::rowsInserted);
-        _rowsRemovedSigal = connect(_playlistModel, &PlaylistModelInterface::rowsRemoved, this, &PlaylistModel::rowsRemoved);
-        _errorOccuredSignal = connect(_playlistModel, &PlaylistModelInterface::errorOccured, this, &PlaylistModel::errorOccured);
-        _currentIndexChangedSignal = connect(_playlistModel, &PlaylistModelInterface::currentIndexChanged, this, &PlaylistModel::onCurrentIndexChanged);
-        endResetModel();
+    beginResetModel();
+    if (_playlistModel != nullptr) {
+        disconnect(_playlistModel, nullptr, this, nullptr);
     }
+
+    auto plugin = _settingsManager->getCurrentPlugin();
+    _playlistModel = plugin != nullptr ? plugin->getPlaylistModel() : nullptr;
+    if (_playlistModel == nullptr) {
+        endResetModel();
+        return;
+    }
+
+    connect(_playlistModel, &PlaylistModelInterface::modelAboutToBeReset, this, &PlaylistModel::beginResetModel);
+    connect(_playlistModel, &PlaylistModelInterface::modelReset, this, &PlaylistModel::endResetModel);
+    connect(_playlistModel, &PlaylistModelInterface::rowsAboutToBeInserted, this, [this](const QModelIndex &, int first, int last) {
+        beginInsertRows(QModelIndex(), first, last);
+    });
+    connect(_playlistModel, &PlaylistModelInterface::rowsInserted, this, &PlaylistModel::endInsertRows);
+    connect(_playlistModel, &PlaylistModelInterface::rowsAboutToBeRemoved, this, [this](const QModelIndex &, int first, int last) {
+        beginRemoveRows(QModelIndex(), first, last);
+    });
+    connect(_playlistModel, &PlaylistModelInterface::rowsRemoved, this, &PlaylistModel::endRemoveRows);
+    connect(_playlistModel, &PlaylistModelInterface::errorOccured, this, &PlaylistModel::errorOccured);
+    connect(_playlistModel, &PlaylistModelInterface::currentIndexChanged, this, &PlaylistModel::onCurrentIndexChanged);
+    endResetModel();
 }
 
 void PlaylistModel::onCurrentIndexChanged(int index)

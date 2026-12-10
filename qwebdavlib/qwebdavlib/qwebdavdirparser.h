@@ -79,6 +79,8 @@ public:
     //! get only information about a file
     bool getFileInfo(QWebdav *pWebdav, const QString &path);
     bool listItem(QWebdav *pWebdav, const QString &path);
+    //! get all items whose name contains the given text
+    bool search(QWebdav *pWebdav, const QString &name);
 
     QList<QWebdavItem> getList();
     bool isBusy() const;
@@ -105,11 +107,16 @@ protected:
     QDateTime parseDateTime( const QString &input, const QString &type);
 
 private:
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    QScopedPointer<QRecursiveMutex> m_mutex;
+#else
     QScopedPointer<QMutex> m_mutex;
+#endif
     QWebdav *m_webdav;
     QNetworkReply *m_reply;
     QList<QWebdavItem> m_dirList;
     QString m_path;
+    QString m_rootPath;
     bool m_includeRequestedURI;
     bool m_busy;
     bool m_abort;

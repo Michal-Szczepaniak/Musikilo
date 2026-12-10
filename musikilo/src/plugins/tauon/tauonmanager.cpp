@@ -49,6 +49,40 @@ QVector<TauonManager::File> TauonManager::getFilesList(QString path)
     return _trackTree[path];
 }
 
+QVector<TauonManager::File> TauonManager::search(QString query)
+{
+    QVector<File> folders;
+    QVector<File> tracks;
+    QStringList folderPaths;
+
+    for (const Song &song : _currentTracklist) {
+        QUrl filepath(song.path);
+        QString path = filepath.path();
+        QString folder = path.left(path.lastIndexOf('/'));
+
+        if (song.album.contains(query, Qt::CaseInsensitive) && !folder.isEmpty() && !folderPaths.contains(folder)) {
+            folderPaths.append(folder);
+            folders.append({
+                .name = folder.mid(folder.lastIndexOf('/') + 1),
+                .path = folder,
+                .id = 0,
+                .type = FileType::Folder,
+            });
+        }
+
+        if (song.title.contains(query, Qt::CaseInsensitive) || filepath.fileName().contains(query, Qt::CaseInsensitive)) {
+            tracks.append({
+                .name = filepath.fileName(),
+                .path = path,
+                .id = song.index,
+                .type = FileType::Track,
+            });
+        }
+    }
+
+    return folders + tracks;
+}
+
 void TauonManager::getPlaylists()
 {
     makeRequest(PLAYLISTS);

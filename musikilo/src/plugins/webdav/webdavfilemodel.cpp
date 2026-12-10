@@ -29,7 +29,17 @@ WebDavFileModel::WebDavFileModel(QWebdav *webdav, QObject *parent) : FileModelIn
 
 void WebDavFileModel::getFilesList(QString path)
 {
-    _parser.listDirectory(_webdav, path, 1);
+    if (_parser.listDirectory(_webdav, path, 1)) _searching = false;
+}
+
+void WebDavFileModel::search(QString query)
+{
+    if (_webdav->searchRootPath().isEmpty()) {
+        emit errorOccured(tr("Search needs a Nextcloud root path, like /remote.php/dav/files/username"));
+        return;
+    }
+
+    if (_parser.search(_webdav, query)) _searching = true;
 }
 
 int WebDavFileModel::rowCount(const QModelIndex &parent) const
@@ -82,7 +92,7 @@ QString WebDavFileModel::getPreviousPath(QWebdavItem item)
 void WebDavFileModel::addFilesToList()
 {
     QList<QWebdavItem> list = _parser.getList();
-    if(list.size() == 0) return;
+    if(list.size() == 0 && !_searching) return;
 
     std::sort(list.begin(), list.end(),
         [](const QWebdavItem &a, const QWebdavItem &b)
@@ -98,7 +108,7 @@ void WebDavFileModel::addFilesToList()
 
     beginResetModel();
 
-    QString previousPath = getPreviousPath(list.first());
+    QString previousPath = _searching ? "/" : getPreviousPath(list.first());
     QDateTime date;
     QWebdavItem backItem(previousPath, "..", "", true, date, 0);
     _filesList<<backItem;
@@ -128,10 +138,4 @@ void WebDavFileModel::replySkipRead()
         return;
 
     QByteArray ba = reply->readAll();
-}
-
-void WebDavFileModel::getMediaContent(QString path)
-{
-    QNetworkRequest r = _webdav->getRequest(path);
-    emit gotMediaContent(QMediaContent(r));
 }

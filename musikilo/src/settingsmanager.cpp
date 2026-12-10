@@ -13,6 +13,7 @@ SettingsManager::SettingsManager(QObject *parent) : QObject(parent)
 {
     _pluginList = _settings.value("plugins").toStringList();
 
+    encryptSavedPasswords();
     createPlugins();
 }
 
@@ -32,12 +33,58 @@ QStringList SettingsManager::getPlugins() const
 
 QVariantMap SettingsManager::getPluginSettings(QString pluginCode)
 {
-    return _settings.value("plugin-" + pluginCode).toMap();
+    bool passwordReadable;
+    return loadPluginSettings(pluginCode, &passwordReadable);
+}
+
+QVariantMap SettingsManager::loadPluginSettings(QString pluginCode, bool *passwordReadable)
+{
+    QVariantMap settings = _settings.value("plugin-" + pluginCode).toMap();
+    *passwordReadable = true;
+
+    if (settings.contains("encryptedPassword")) {
+        settings["password"] = _cipher.decrypt(settings.take("encryptedPassword").toString(), passwordReadable);
+    }
+
+    return settings;
+}
+
+bool SettingsManager::savePluginSettings(QString pluginCode, QVariantMap settings)
+{
+    QString password = settings.value("password").toString();
+
+    if (!password.isEmpty()) {
+        QString encrypted = _cipher.encrypt(password);
+        if (encrypted.isEmpty()) {
+            qWarning() << "Couldn't encrypt password for plugin:" << pluginCode;
+            return false;
+        }
+
+        settings.remove("password");
+        settings["encryptedPassword"] = encrypted;
+    }
+
+    _settings.setValue("plugin-" + pluginCode, settings);
+
+    return true;
+}
+
+void SettingsManager::encryptSavedPasswords()
+{
+    for (const QString &pluginCode : _pluginList) {
+        QVariantMap settings = _settings.value("plugin-" + pluginCode).toMap();
+        if (!settings.value("password").toString().isEmpty()) {
+            savePluginSettings(pluginCode, settings);
+        }
+    }
 }
 
 void SettingsManager::setPluginSettings(QString pluginCode, QVariantMap settings)
 {
-    _settings.setValue("plugin-" + pluginCode, settings);
+    if (!savePluginSettings(pluginCode, settings)) {
+        settings["password"] = QString();
+        savePluginSettings(pluginCode, settings);
+    }
 
     bool newPlugin = false;
     if (!_pluginList.contains(pluginCode)) {
@@ -70,21 +117,31 @@ void SettingsManager::testPlugin(QString pluginCode)
     auto plugin = getPlugin(pluginCode);
     if (plugin == nullptr) return;
 
+    bool passwordReadable;
+    loadPluginSettings(pluginCode, &passwordReadable);
+    if (!passwordReadable) {
+        emit testFailed(tr("The saved password was encrypted on another device, enter it again"));
+        return;
+    }
+
     plugin->testConfig();
 }
 
 void SettingsManager::removePlugin(QString pluginCode)
 {
-    _pluginList.removeAll(pluginCode);
-    _settings.remove("plugin-" + pluginCode);
-    delete _plugins[pluginCode];
-    _plugins.remove(pluginCode);
-    _settings.setValue("plugins", _pluginList);
+    PluginInterface* plugin = _plugins.take(pluginCode);
 
     if (_currentPlugin == pluginCode) {
-        _currentPlugin = nullptr;
+        if (plugin != nullptr) plugin->deactivate();
+        _currentPlugin = "";
         emit currentPluginChanged();
     }
+
+    delete plugin;
+
+    _pluginList.removeAll(pluginCode);
+    _settings.remove("plugin-" + pluginCode);
+    _settings.setValue("plugins", _pluginList);
 
     emit pluginsChanged();
 }
@@ -131,7 +188,7 @@ void SettingsManager::createPlugins()
 
 void SettingsManager::createPlugin(QString code)
 {
-    QVariantMap settings = _settings.value("plugin-" + code).toMap();
+    QVariantMap settings = getPluginSettings(code);
     if (settings.empty()) {
         qWarning() << "Empty pluin settings for plugin: " << code;
         return;

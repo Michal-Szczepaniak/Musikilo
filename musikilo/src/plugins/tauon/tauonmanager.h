@@ -84,6 +84,7 @@ public:
 
     void getTrackList();
     QVector<File> getFilesList(QString path);
+    QVector<File> search(QString query);
     void getPlaylists();
     void getStatus();
     void play(int index);

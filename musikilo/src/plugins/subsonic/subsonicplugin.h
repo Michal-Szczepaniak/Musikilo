@@ -31,12 +31,12 @@ public:
 signals:
 
 private:
-    std::unique_ptr<SubsonicFileModel> _fileModel;
-    std::unique_ptr<SubsonicPlaylistModel> _playlistModel;
-    std::unique_ptr<SubsonicPlayer> _player;
     SubsonicManager _manager;
     QTimer _readyTimer;
     bool _testPending = false;
+    std::unique_ptr<SubsonicFileModel> _fileModel;
+    std::unique_ptr<SubsonicPlaylistModel> _playlistModel;
+    std::unique_ptr<SubsonicPlayer> _player;
 };
 
 #endif // SUBSONICPLUGIN_H

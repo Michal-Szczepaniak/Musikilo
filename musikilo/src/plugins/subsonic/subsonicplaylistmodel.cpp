@@ -19,6 +19,8 @@
 
 #include "subsonicplaylistmodel.h"
 
+#include <cstdlib>
+
 SubsonicPlaylistModel::SubsonicPlaylistModel(SubsonicManager *manager, SubsonicPlayer *player, QObject *parent) : PlaylistModelInterface(parent), _manager(manager), _player(player)
 {
     connect(_player, &SubsonicPlayer::stateChanged, this, &SubsonicPlaylistModel::onStateChanged);
@@ -67,7 +69,7 @@ void SubsonicPlaylistModel::nextSong()
     }
 
     if (_player->getShuffle()) {
-        play(qrand() % rowCount());
+        play(std::rand() % rowCount());
     } else if (_player->getConsume() && _lastIndex < rowCount()) {
         play(_lastIndex);
     } else if (_lastIndex+1 < rowCount()) {
@@ -86,7 +88,7 @@ void SubsonicPlaylistModel::prevSong()
     }
 
     if (_player->getShuffle()) {
-        play(qrand() % rowCount());
+        play(std::rand() % rowCount());
     } else if (_lastIndex - 1 >= 0) {
         play(_lastIndex - 1);
     }
@@ -126,7 +128,7 @@ QVariant SubsonicPlaylistModel::data(const QModelIndex &index, int role) const
     if (role == Name) {
         QString title = !item.artist.isEmpty() ? item.title + " - " + item.artist : item.title;
 
-        return (item.track > 0 ? (item.track.rightJustified(2, '0') + ". ") : "") + title;
+        return (item.track.toInt() > 0 ? item.track.rightJustified(2, '0') + ". " : QString()) + title;
     } else if (role == Path) {
         return item.id;
     }
@@ -144,6 +146,8 @@ QHash<int, QByteArray> SubsonicPlaylistModel::roleNames() const
 
 void SubsonicPlaylistModel::onGotTrackList(QList<PlaylistItem> list)
 {
+    if (list.isEmpty()) return;
+
     bool play = rowCount() == 0;
 
     beginInsertRows(QModelIndex(), rowCount(), rowCount()+list.count()-1);
@@ -171,7 +175,7 @@ void SubsonicPlaylistModel::onStateChanged()
         }
 
         if (_player->getShuffle()) {
-            play(qrand() % rowCount());
+            play(std::rand() % rowCount());
         } else if (_player->getConsume() && _lastIndex < rowCount()) {
             play(_lastIndex);
         } else if (_lastIndex+1 < rowCount()) {

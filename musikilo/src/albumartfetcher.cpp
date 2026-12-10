@@ -5,15 +5,18 @@
 #include <QJsonObject>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QStringList>
 #include <QUrl>
 #include <QUrlQuery>
 
-#define STR(x) #x
-#define STRINGIFY(x) STR(x)
+static QString quoted(QString value)
+{
+    return "\"" + value.replace('\\', "\\\\").replace('"', "\\\"") + "\"";
+}
 
 AlbumArtFetcher::AlbumArtFetcher(QObject *parent) : QObject(parent)
 {
-    connect(&_manager, &QNetworkAccessManager::finished, this, &AlbumArtFetcher::onSongInfo);
+    connect(&_manager, &QNetworkAccessManager::finished, this, &AlbumArtFetcher::onSearchFinished);
 }
 
 void AlbumArtFetcher::searchAlbumArt(QString song, QString artist, QString album)
@@ -30,90 +33,58 @@ void AlbumArtFetcher::searchAlbumArt(QString song, QString artist, QString album
         _cache[2] = album;
     }
 
-    if (song.isEmpty() && artist.isEmpty() && album.isEmpty())
-        return;
+    QString entity;
+    QStringList query;
 
-    QUrl url("https://ws.audioscrobbler.com/2.0/");
-    QUrlQuery params;
-
-    params.addQueryItem("api_key", STRINGIFY(LASTFM_API_KEY));
-    params.addQueryItem("format", "json");
-    params.addQueryItem("autocorrect", "1");
-
-    if (!artist.isEmpty() && !album.isEmpty()) {
-        params.addQueryItem("method", "album.getinfo");
-        params.addQueryItem("artist", artist);
-        params.addQueryItem("album", album);
-    } else if (!song.isEmpty() && !artist.isEmpty()) {
-        params.addQueryItem("method", "track.getinfo");
-        params.addQueryItem("artist", artist);
-        params.addQueryItem("track", song);
-    } else if (!album.isEmpty()) {
-        params.addQueryItem("method", "album.search");
-        params.addQueryItem("album", album);
-        params.addQueryItem("limit", "1");
+    if (!album.isEmpty()) {
+        entity = "release-group";
+        query << "releasegroup:" + quoted(album);
     } else if (!song.isEmpty()) {
-        params.addQueryItem("method", "track.search");
-        params.addQueryItem("track", song);
-        params.addQueryItem("limit", "1");
+        entity = "recording";
+        query << "recording:" + quoted(song);
     } else {
+        emit gotAlbumArt(QString());
         return;
     }
 
+    if (!artist.isEmpty())
+        query << "artist:" + quoted(artist);
+
+    QUrlQuery params;
+    params.addQueryItem("query", query.join(" AND "));
+    params.addQueryItem("limit", "1");
+    params.addQueryItem("fmt", "json");
+
+    QUrl url("https://musicbrainz.org/ws/2/" + entity + "/");
     url.setQuery(params);
 
     QNetworkRequest request(url);
+    request.setHeader(QNetworkRequest::UserAgentHeader, "Musikilo ( https://github.com/Michal-Szczepaniak/Musikilo )");
     _manager.get(request);
 }
 
-void AlbumArtFetcher::onSongInfo(QNetworkReply *reply)
+void AlbumArtFetcher::onSearchFinished(QNetworkReply *reply)
 {
-    if (reply->error() != QNetworkReply::NoError) {
-        qDebug() << reply->errorString();
-        reply->deleteLater();
-        return;
-    }
-
-    const QByteArray data = reply->readAll();
     reply->deleteLater();
 
-    const QJsonDocument json = QJsonDocument::fromJson(data);
-
-    if (!json.isObject())
-        return;
-
-    const QJsonObject root = json.object();
-
-    if (root.contains("error")) {
-        qDebug() << root["error"].toInt() << root["message"].toString();
+    if (reply->error() != QNetworkReply::NoError) {
+        qDebug() << reply->errorString();
+        emit gotAlbumArt(QString());
         return;
     }
 
-    if (root.contains("album")) {
-        const QJsonArray images = root["album"].toObject()["image"].toArray();
+    const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
 
-        for (QJsonValue image : images) {
-            const QJsonObject imageObj = image.toObject();
+    QString releaseGroupId = root["release-groups"].toArray().at(0).toObject()["id"].toString();
+    if (releaseGroupId.isEmpty()) {
+        const QJsonObject release = root["recordings"].toArray().at(0).toObject()["releases"].toArray().at(0).toObject();
+        releaseGroupId = release["release-group"].toObject()["id"].toString();
+    }
 
-            if (imageObj["size"].toString() == "large") {
-                const QString url = imageObj["#text"].toString();
-
-                if (!url.isEmpty()) {
-                    emit gotAlbumArt(url);
-                    return;
-                }
-            }
-        }
-
-        for (int i = images.size() - 1; i >= 0; --i) {
-            const QString url = images[i].toObject()["#text"].toString();
-
-            if (!url.isEmpty()) {
-                emit gotAlbumArt(url);
-                return;
-            }
-        }
-
+    if (releaseGroupId.isEmpty()) {
+        emit gotAlbumArt(QString());
         return;
     }
+
+    emit gotAlbumArt("https://coverartarchive.org/release-group/" + releaseGroupId + "/front-500");
 }

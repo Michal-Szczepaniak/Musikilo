@@ -2,13 +2,14 @@
 
 WebDavPlayer::WebDavPlayer(QWebdav *webdav, QObject *parent) : PlayerInterface(parent), _webdav(webdav)
 {
-    connect(&_mediaPlayer, &QMediaPlayer::stateChanged, this, &PlayerInterface::stateChanged);
-    connect(&_mediaPlayer, &QMediaPlayer::durationChanged, this, &PlayerInterface::durationChanged);
-    connect(&_mediaPlayer, &QMediaPlayer::positionChanged, this, &PlayerInterface::positionChanged);
-    connect(&_mediaPlayer, static_cast<void (QMediaPlayer::*)()>(&QMediaPlayer::metaDataChanged), this, &PlayerInterface::metadataChanged);
+    connect(&_mediaPlayer, &AudioPlayer::stateChanged, this, &PlayerInterface::stateChanged);
+    connect(&_mediaPlayer, &AudioPlayer::durationChanged, this, &PlayerInterface::durationChanged);
+    connect(&_mediaPlayer, &AudioPlayer::positionChanged, this, &PlayerInterface::positionChanged);
+    connect(&_mediaPlayer, &AudioPlayer::metadataChanged, this, &PlayerInterface::metadataChanged);
+    connect(&_mediaPlayer, &AudioPlayer::controlsChanged, this, &PlayerInterface::controlsChanged);
 }
 
-QMediaPlayer::State WebDavPlayer::getState()
+PlaybackState WebDavPlayer::getState()
 {
     return _mediaPlayer.state();
 }
@@ -19,7 +20,7 @@ void WebDavPlayer::play(QString path)
     r.setRawHeader("Authorization", "Basic " + QString(_webdav->username() + ":" + _webdav->password()).toUtf8().toBase64());
 
     _mediaPlayer.stop();
-    _mediaPlayer.setMedia(r);
+    _mediaPlayer.setSource(r);
     _mediaPlayer.play();
 }
 
@@ -55,32 +56,27 @@ void WebDavPlayer::setPosition(qint64 position)
 
 QString WebDavPlayer::getTitle()
 {
-    if (_mediaPlayer.metaData("Title").toString().isEmpty() && !_mediaPlayer.currentMedia().isNull()) {
-        QFileInfo path = _mediaPlayer.currentMedia().canonicalUrl().toString();
+    if (_mediaPlayer.title().isEmpty() && _mediaPlayer.hasSource()) {
+        QFileInfo path(_mediaPlayer.source().toString());
         return path.baseName();
     }
 
-    return _mediaPlayer.metaData("Title").toString();
+    return _mediaPlayer.title();
 }
 
 QString WebDavPlayer::getArtist()
 {
-    if (_mediaPlayer.availableMetaData().contains("AlbumArtist"))
-        return _mediaPlayer.metaData("AlbumArtist").toString();
-    else if (_mediaPlayer.availableMetaData().contains("ContributingArtist"))
-        return _mediaPlayer.metaData("ContributingArtist").toString();
-
-    return QString();
+    return _mediaPlayer.artist();
 }
 
 QString WebDavPlayer::getAlbum()
 {
-    return _mediaPlayer.metaData("AlbumTitle").toString();
+    return _mediaPlayer.album();
 }
 
 QString WebDavPlayer::getBitrate()
 {
-    return QString::number(_mediaPlayer.metaData("AudioBitRate").toInt() / 1000);
+    return QString::number(_mediaPlayer.bitrate() / 1000);
 }
 
 bool WebDavPlayer::getRepeat() const
@@ -133,10 +129,10 @@ void WebDavPlayer::setConsume(bool consume)
 
 QVariantMap WebDavPlayer::getControls()
 {
-    return QVariantMap();
+    return _mediaPlayer.controls();
 }
 
 void WebDavPlayer::setControls(QVariantMap controls)
 {
-    Q_UNUSED(controls)
+    _mediaPlayer.setControls(controls);
 }
