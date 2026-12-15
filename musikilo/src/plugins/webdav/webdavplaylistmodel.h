@@ -58,13 +58,23 @@ public slots:
     void onStateChanged();
 
 private:
+    struct Scan {
+        QWebdavDirParser parser;
+        QStringList directories;
+        QList<QWebdavItem> files;
+        bool failed = false;
+    };
+
+    void startScan(Scan &scan, const QString &path);
+    bool continueScan(Scan &scan);
+    void appendFiles(const QList<QWebdavItem> &files);
     static bool sortFiles(const QWebdavItem &a, const QWebdavItem &b);
 
 private:
     QWebdav* _webdav;
     WebDavPlayer *_player;
     QList<QWebdavItem> _entries;
-    QWebdavDirParser _parser, _playParser;
+    Scan _addScan, _playScan;
     int _lastIndex = -1;
 };
 

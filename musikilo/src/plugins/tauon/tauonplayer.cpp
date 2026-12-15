@@ -7,7 +7,7 @@ TauonPlayer::TauonPlayer(TauonManager *manager, QObject *parent) : PlayerInterfa
     connect(manager, &TauonManager::gotPlaylists, this, &TauonPlayer::onGotPlaylists);
 }
 
-QMediaPlayer::State TauonPlayer::getState()
+PlaybackState TauonPlayer::getState()
 {
     if (_status.status == "paused") {
         return QMediaPlayer::PausedState;

@@ -25,6 +25,12 @@ void KodiManager::getFilesList(QString path)
     makeRequest(FILELIST, {{"directory", path}, {"media", "files"}, {"sort", QJsonObject({{"method", "label"}})}});
 }
 
+void KodiManager::search(QString query)
+{
+    _searchResults.clear();
+    makeSearchRequest(SEARCH_TVSHOWS, query);
+}
+
 void KodiManager::getPlaylist()
 {
     makeRequest(PLAYLIST);
@@ -245,6 +251,11 @@ void KodiManager::onRequestFinished(QNetworkReply *reply)
     case FILE_DETAILS:
         onGotFileDetails(root);
         break;
+    case SEARCH_TVSHOWS:
+    case SEARCH_MOVIES:
+    case SEARCH_MUSICVIDEOS:
+        if (requestId == _searchRequestId) onGotSearchResults(request, root);
+        break;
     case PLAY_FILE:
         play(0);
         break;
@@ -294,6 +305,16 @@ void KodiManager::makeRequest(Command command, QJsonObject parameters)
     _requests[_requestId] = {command, parameters};
     _requestId++;
     _manager.post(request, doc.toJson(QJsonDocument::Compact));
+}
+
+void KodiManager::makeSearchRequest(Command command, QJsonValue query)
+{
+    _searchRequestId = _requestId;
+    makeRequest(command, {
+        {"filter", QJsonObject({{"field", "title"}, {"operator", "contains"}, {"value", query}})},
+        {"properties", QJsonArray({"file"})},
+        {"sort", QJsonObject({{"method", "label"}})},
+    });
 }
 
 QString KodiManager::getCommand(Command command)
@@ -365,6 +386,12 @@ QString KodiManager::getCommand(Command command)
         return "Input.ExecuteAction";
     case FILE_DETAILS:
         return "Files.GetFileDetails";
+    case SEARCH_TVSHOWS:
+        return "VideoLibrary.GetTVShows";
+    case SEARCH_MOVIES:
+        return "VideoLibrary.GetMovies";
+    case SEARCH_MUSICVIDEOS:
+        return "VideoLibrary.GetMusicVideos";
     }
 
     return {};
@@ -463,11 +490,11 @@ void KodiManager::onGotPlaylist(QJsonObject result)
     QVector<PlaylistItem> playlist;
 
     QJsonArray items = result["result"].toObject()["items"].toArray();
-    for(QJsonArray::Iterator it = items.begin(); it != items.end(); it++) {
-        QJsonObject itemJson = it->toObject();
+    for (int i = 0; i < items.size(); i++) {
+        QJsonObject itemJson = items[i].toObject();
 
         playlist.append({
-            .index = it.i,
+            .index = i,
             .id = itemJson["id"].toInt(),
             .title = itemJson["label"].toString()
         });
@@ -508,6 +535,30 @@ void KodiManager::onGotFileList(QJsonObject result)
     }
 
     emit gotFileList(files);
+}
+
+void KodiManager::onGotSearchResults(Request request, QJsonObject result)
+{
+    QString key = request.command == SEARCH_TVSHOWS ? "tvshows" : request.command == SEARCH_MOVIES ? "movies" : "musicvideos";
+
+    for (const QJsonValue &value : result["result"].toObject()[key].toArray()) {
+        QJsonObject obj = value.toObject();
+
+        _searchResults.append({
+            .name = obj["label"].toString(),
+            .path = obj["file"].toString(),
+            .type = request.command == SEARCH_TVSHOWS ? FileType::Folder : FileType::Track,
+        });
+    }
+
+    QJsonValue query = request.params["filter"].toObject()["value"];
+    if (request.command == SEARCH_TVSHOWS) {
+        makeSearchRequest(SEARCH_MOVIES, query);
+    } else if (request.command == SEARCH_MOVIES) {
+        makeSearchRequest(SEARCH_MUSICVIDEOS, query);
+    } else {
+        emit gotSearchResults(_searchResults);
+    }
 }
 
 void KodiManager::onGotFileDetails(QJsonObject result)

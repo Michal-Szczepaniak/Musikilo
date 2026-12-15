@@ -5,14 +5,15 @@
 SubsonicPlayer::SubsonicPlayer(SubsonicManager *manager, QObject *parent) : PlayerInterface(parent), _manager(manager)
 {
     connect(manager, &SubsonicManager::errorOccured, this, &PlayerInterface::errorOccured);
-    connect(&_mediaPlayer, &QMediaPlayer::stateChanged, this, &PlayerInterface::stateChanged);
-    connect(&_mediaPlayer, &QMediaPlayer::durationChanged, this, &PlayerInterface::durationChanged);
-    connect(&_mediaPlayer, &QMediaPlayer::positionChanged, this, &PlayerInterface::positionChanged);
-    connect(&_mediaPlayer, static_cast<void (QMediaPlayer::*)()>(&QMediaPlayer::metaDataChanged), this, &PlayerInterface::metadataChanged);
+    connect(&_mediaPlayer, &AudioPlayer::stateChanged, this, &PlayerInterface::stateChanged);
+    connect(&_mediaPlayer, &AudioPlayer::durationChanged, this, &PlayerInterface::durationChanged);
+    connect(&_mediaPlayer, &AudioPlayer::positionChanged, this, &PlayerInterface::positionChanged);
+    connect(&_mediaPlayer, &AudioPlayer::metadataChanged, this, &PlayerInterface::metadataChanged);
+    connect(&_mediaPlayer, &AudioPlayer::controlsChanged, this, &PlayerInterface::controlsChanged);
     connect(manager, &SubsonicManager::gotSong, this, &SubsonicPlayer::gotSong);
 }
 
-QMediaPlayer::State SubsonicPlayer::getState()
+PlaybackState SubsonicPlayer::getState()
 {
     return _mediaPlayer.state();
 }
@@ -23,7 +24,7 @@ void SubsonicPlayer::play(QString id)
     _manager->getSong(id);
 
     _mediaPlayer.stop();
-    _mediaPlayer.setMedia(r);
+    _mediaPlayer.setSource(r);
     _mediaPlayer.play();
 }
 
@@ -59,36 +60,30 @@ void SubsonicPlayer::setPosition(qint64 position)
 
 QString SubsonicPlayer::getTitle()
 {
-    if (_mediaPlayer.metaData("Title").toString().isEmpty() && !_mediaPlayer.currentMedia().isNull()) {
+    if (_mediaPlayer.title().isEmpty() && _mediaPlayer.hasSource()) {
         return _song.title;
     }
 
-    return _mediaPlayer.metaData("Title").toString();
+    return _mediaPlayer.title();
 }
 
 QString SubsonicPlayer::getArtist()
 {
-    if (_mediaPlayer.availableMetaData().contains("AlbumArtist"))
-        return _mediaPlayer.metaData("AlbumArtist").toString();
-    else if (_mediaPlayer.availableMetaData().contains("ContributingArtist"))
-        return _mediaPlayer.metaData("ContributingArtist").toString();
-    else
-        return _song.artist;
+    QString artist = _mediaPlayer.artist();
 
-    return QString();
+    return artist.isEmpty() ? _song.artist : artist;
 }
 
 QString SubsonicPlayer::getAlbum()
 {
-    if (_mediaPlayer.availableMetaData().contains("AlbumTitle"))
-        return _mediaPlayer.metaData("AlbumTitle").toString();
-    else
-        return _song.album;
+    QString album = _mediaPlayer.album();
+
+    return album.isEmpty() ? _song.album : album;
 }
 
 QString SubsonicPlayer::getBitrate()
 {
-    return QString::number(_mediaPlayer.metaData("AudioBitRate").toInt() / 1000);
+    return QString::number(_mediaPlayer.bitrate() / 1000);
 }
 
 bool SubsonicPlayer::getRepeat() const
@@ -141,12 +136,12 @@ void SubsonicPlayer::setConsume(bool consume)
 
 QVariantMap SubsonicPlayer::getControls()
 {
-    return QVariantMap();
+    return _mediaPlayer.controls();
 }
 
 void SubsonicPlayer::setControls(QVariantMap controls)
 {
-    Q_UNUSED(controls)
+    _mediaPlayer.setControls(controls);
 }
 
 void SubsonicPlayer::gotSong(PlaylistItem song)

@@ -19,6 +19,8 @@
 
 #include "fileplaylistmodel.h"
 
+#include <cstdlib>
+
 FilePlaylistModel::FilePlaylistModel(FilePlayer *player, FileFileModel *fileModel, QObject *parent) : PlaylistModelInterface(parent), _player(player), _fileModel(fileModel)
 {
     connect(_player, &FilePlayer::stateChanged, this, &FilePlaylistModel::onStateChanged);
@@ -80,10 +82,7 @@ void FilePlaylistModel::playSong(QString song)
         endResetModel();
     }
 
-    _lastIndex = 0;
-    emit currentIndexChanged(0);
-
-    _player->play(_entries.first().path);
+    play(0);
 }
 
 void FilePlaylistModel::nextSong()
@@ -95,7 +94,7 @@ void FilePlaylistModel::nextSong()
     }
 
     if (_player->getShuffle()) {
-        play(qrand() % rowCount());
+        play(std::rand() % rowCount());
     } else if (_player->getConsume() && _lastIndex < rowCount()) {
         play(_lastIndex);
     } else if (_lastIndex+1 < rowCount()) {
@@ -114,7 +113,7 @@ void FilePlaylistModel::prevSong()
     }
 
     if (_player->getShuffle()) {
-        play(qrand() % rowCount());
+        play(std::rand() % rowCount());
     } else if (_lastIndex - 1 >= 0) {
         play(_lastIndex - 1);
     }
@@ -180,7 +179,7 @@ void FilePlaylistModel::onStateChanged()
         }
 
         if (_player->getShuffle()) {
-            play(qrand() % rowCount());
+            play(std::rand() % rowCount());
         } else if (_player->getConsume() && _lastIndex < rowCount()) {
             play(_lastIndex);
         } else if (_lastIndex+1 < rowCount()) {

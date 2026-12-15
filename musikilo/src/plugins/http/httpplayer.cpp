@@ -4,13 +4,14 @@
 
 HttpPlayer::HttpPlayer(QObject *parent) : PlayerInterface(parent)
 {
-    connect(&_mediaPlayer, &QMediaPlayer::stateChanged, this, &PlayerInterface::stateChanged);
-    connect(&_mediaPlayer, &QMediaPlayer::durationChanged, this, &PlayerInterface::durationChanged);
-    connect(&_mediaPlayer, &QMediaPlayer::positionChanged, this, &PlayerInterface::positionChanged);
-    connect(&_mediaPlayer, static_cast<void (QMediaPlayer::*)()>(&QMediaPlayer::metaDataChanged), this, &PlayerInterface::metadataChanged);
+    connect(&_mediaPlayer, &AudioPlayer::stateChanged, this, &PlayerInterface::stateChanged);
+    connect(&_mediaPlayer, &AudioPlayer::durationChanged, this, &PlayerInterface::durationChanged);
+    connect(&_mediaPlayer, &AudioPlayer::positionChanged, this, &PlayerInterface::positionChanged);
+    connect(&_mediaPlayer, &AudioPlayer::metadataChanged, this, &PlayerInterface::metadataChanged);
+    connect(&_mediaPlayer, &AudioPlayer::controlsChanged, this, &PlayerInterface::controlsChanged);
 }
 
-QMediaPlayer::State HttpPlayer::getState()
+PlaybackState HttpPlayer::getState()
 {
     return _mediaPlayer.state();
 }
@@ -19,7 +20,7 @@ void HttpPlayer::setPath(QString path)
 {
     _path = path;
 
-    _mediaPlayer.setMedia(QUrl(path));
+    _mediaPlayer.setSource(QUrl(path));
 }
 
 void HttpPlayer::play()
@@ -56,32 +57,27 @@ void HttpPlayer::setPosition(qint64 position)
 
 QString HttpPlayer::getTitle()
 {
-    if (_mediaPlayer.metaData("Title").toString().isEmpty() && !_mediaPlayer.currentMedia().isNull()) {
-        QFileInfo path = _mediaPlayer.currentMedia().canonicalUrl().toString();
+    if (_mediaPlayer.title().isEmpty() && _mediaPlayer.hasSource()) {
+        QFileInfo path(_mediaPlayer.source().toString());
         return path.baseName();
     }
 
-    return _mediaPlayer.metaData("Title").toString();
+    return _mediaPlayer.title();
 }
 
 QString HttpPlayer::getArtist()
 {
-    if (_mediaPlayer.availableMetaData().contains("AlbumArtist"))
-        return _mediaPlayer.metaData("AlbumArtist").toString();
-    else if (_mediaPlayer.availableMetaData().contains("ContributingArtist"))
-        return _mediaPlayer.metaData("ContributingArtist").toString();
-
-    return QString();
+    return _mediaPlayer.artist();
 }
 
 QString HttpPlayer::getAlbum()
 {
-    return _mediaPlayer.metaData("AlbumTitle").toString();
+    return _mediaPlayer.album();
 }
 
 QString HttpPlayer::getBitrate()
 {
-    return QString::number(_mediaPlayer.metaData("AudioBitRate").toInt() / 1000);
+    return QString::number(_mediaPlayer.bitrate() / 1000);
 }
 
 bool HttpPlayer::getRepeat() const
@@ -126,10 +122,10 @@ void HttpPlayer::setConsume(bool consume)
 
 QVariantMap HttpPlayer::getControls()
 {
-    return QVariantMap();
+    return _mediaPlayer.controls();
 }
 
 void HttpPlayer::setControls(QVariantMap controls)
 {
-    Q_UNUSED(controls)
+    _mediaPlayer.setControls(controls);
 }

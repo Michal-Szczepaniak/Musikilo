@@ -10,7 +10,7 @@
 class Player : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QMediaPlayer::State state READ getState NOTIFY stateChanged)
+    Q_PROPERTY(int state READ getState NOTIFY stateChanged)
     Q_PROPERTY(qint64 duration READ getDuration NOTIFY durationChanged)
     Q_PROPERTY(qint64 position READ getPosition WRITE setPosition NOTIFY positionChanged)
     Q_PROPERTY(QString title READ getTitle NOTIFY metadataChanged)
@@ -25,7 +25,7 @@ class Player : public QObject
 public:
     explicit Player(SettingsManager *settingsManager, QObject *parent = nullptr);
 
-    QMediaPlayer::State getState();
+    PlaybackState getState();
 
     Q_INVOKABLE void play();
     Q_INVOKABLE void pause();

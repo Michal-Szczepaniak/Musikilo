@@ -15,7 +15,7 @@ class SqueezeBoxPlayer : public PlayerInterface
 public:
     explicit SqueezeBoxPlayer(SqueezeBoxManager *manager, QObject *parent = nullptr);
 
-    QMediaPlayer::State getState();
+    PlaybackState getState();
 
     void play();
     void pause();

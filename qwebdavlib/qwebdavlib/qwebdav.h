@@ -99,6 +99,10 @@ public:
 
     QNetworkReply* search(const QString& path, const QString& query);
 
+    //! path of the user's files below Nextcloud's searchable /remote.php/dav/ endpoint, empty if the server has none
+    QString searchRootPath() const;
+    QNetworkReply* searchByName(const QString& name);
+
     QNetworkRequest getRequest(const QString& path);
 
     QNetworkReply* get(const QString& path);

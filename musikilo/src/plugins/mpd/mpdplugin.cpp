@@ -39,6 +39,17 @@ MPDPlugin::MPDPlugin(QObject *parent) : PluginInterface(parent), _mpdThread(new 
     });
 }
 
+MPDPlugin::~MPDPlugin()
+{
+    QThread *ownerThread = thread();
+    QTimer::singleShot(0, &_mpd, [this, ownerThread]() {
+        _mpd.moveToThread(ownerThread);
+        _mpdThread->quit();
+    });
+
+    _mpdThread->wait();
+}
+
 void MPDPlugin::initialize(QVariantMap settings)
 {
     updateConig(settings);

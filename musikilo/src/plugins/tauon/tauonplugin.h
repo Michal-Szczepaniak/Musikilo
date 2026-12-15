@@ -31,13 +31,13 @@ public:
 signals:
 
 private:
-    std::unique_ptr<TauonFileModel> _fileModel;
-    std::unique_ptr<TauonPlaylistModel> _playlistModel;
-    std::unique_ptr<TauonPlayer> _player;
     TauonManager _manager;
     QTimer _readyTimer;
     QTimer _updateTimer;
     bool _testPending = false;
+    std::unique_ptr<TauonFileModel> _fileModel;
+    std::unique_ptr<TauonPlaylistModel> _playlistModel;
+    std::unique_ptr<TauonPlayer> _player;
 };
 
 #endif // TAUONPLUGIN_H

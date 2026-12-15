@@ -20,31 +20,30 @@
 #include <QtQuick>
 
 #include <sailfishapp.h>
+#include <cstdlib>
+#include <ctime>
 #include "albumartfetcher.h"
 #include "filemodel.h"
 #include "player.h"
 #include "playlistmodel.h"
 #include "settingsmanager.h"
-#include "simplecrypt.h"
 
 int main(int argc, char *argv[])
 {
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
     QSharedPointer<QQuickView> view(SailfishApp::createView());
 
-    qsrand(QDateTime::currentMSecsSinceEpoch() / 1000);
+    std::srand(std::time(nullptr));
 
     SettingsManager settingsManager;
     FileModel fileModel(&settingsManager);
     Player player(&settingsManager);
     PlaylistModel playlistModel(&settingsManager, &player);
-    SimpleCrypt simpleCrypt;
 
     view->rootContext()->setContextProperty("settingsManager", &settingsManager);
     view->rootContext()->setContextProperty("fileModel", &fileModel);
     view->rootContext()->setContextProperty("playlistModel", &playlistModel);
     view->rootContext()->setContextProperty("player", &player);
-    view->rootContext()->setContextProperty("simpleCrypt", &simpleCrypt);
     qmlRegisterType<AlbumArtFetcher>("com.verdanditeam.musikilo", 1, 0, "AlbumArtFetcher");
 
     view->setSource(SailfishApp::pathTo("qml/Musikilo.qml"));

@@ -31,13 +31,13 @@ public:
 signals:
 
 private:
-    std::unique_ptr<KodiFileModel> _fileModel;
-    std::unique_ptr<KodiPlaylistModel> _playlistModel;
-    std::unique_ptr<KodiPlayer> _player;
     KodiManager _manager;
     QTimer _readyTimer;
     QTimer _updateTimer;
     bool _testPending = false;
+    std::unique_ptr<KodiFileModel> _fileModel;
+    std::unique_ptr<KodiPlaylistModel> _playlistModel;
+    std::unique_ptr<KodiPlayer> _player;
 };
 
 #endif // KODIPLUGIN_H

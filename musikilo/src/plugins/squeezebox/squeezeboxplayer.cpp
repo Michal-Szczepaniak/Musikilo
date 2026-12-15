@@ -8,7 +8,7 @@ SqueezeBoxPlayer::SqueezeBoxPlayer(SqueezeBoxManager *manager, QObject *parent) 
     connect(manager, &SqueezeBoxManager::gotSyncPlayers, this, &SqueezeBoxPlayer::onGotSyncPlayers);
 }
 
-QMediaPlayer::State SqueezeBoxPlayer::getState()
+PlaybackState SqueezeBoxPlayer::getState()
 {
     if (_status.mode == "play") {
         return QMediaPlayer::PlayingState;

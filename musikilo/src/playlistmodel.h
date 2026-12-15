@@ -66,11 +66,6 @@ private:
     SettingsManager *_settingsManager;
     PlaylistModelInterface *_playlistModel = nullptr;
     Player *_player = nullptr;
-    QMetaObject::Connection _modelResetSigal;
-    QMetaObject::Connection _rowsInsertedSigal;
-    QMetaObject::Connection _rowsRemovedSigal;
-    QMetaObject::Connection _errorOccuredSignal;
-    QMetaObject::Connection _currentIndexChangedSignal;
     int _currentIndex = -1;
 
     void reset();

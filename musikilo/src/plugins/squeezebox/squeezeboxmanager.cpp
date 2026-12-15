@@ -3,6 +3,10 @@
 #include <QJsonArray>
 #include <QVector>
 
+static const QString ARTIST_PREFIX = "artist:";
+static const QString ALBUM_PREFIX = "album:";
+static const QString SEARCH_PREFIX = "search:";
+
 SqueezeBoxManager::SqueezeBoxManager(QObject *parent) : QObject(parent), _manager(this)
 {
     connect(&_manager, &QNetworkAccessManager::finished, this, &SqueezeBoxManager::onRequestFinished);
@@ -18,6 +22,12 @@ void SqueezeBoxManager::getFilesList(QString path)
 {
     if (path == "/") {
         makeRequest(MUSICFOLDER);
+    } else if (path.startsWith(SEARCH_PREFIX)) {
+        search(path.mid(SEARCH_PREFIX.size()));
+    } else if (path.startsWith(ARTIST_PREFIX)) {
+        makeRequest(ARTIST_ALBUMS, "0", {libraryFilter(path)});
+    } else if (path.startsWith(ALBUM_PREFIX)) {
+        makeRequest(ALBUM_TRACKS, "0", {libraryFilter(path)});
     } else {
         makeRequest(MUSICFOLDER, "0", {QString("url:") + path});
     }
@@ -26,6 +36,19 @@ void SqueezeBoxManager::getFilesList(QString path)
 void SqueezeBoxManager::getMusicFolder()
 {
     makeRequest(MUSICFOLDER, "0", {"return_top:1"});
+}
+
+void SqueezeBoxManager::search(QString query)
+{
+    _searchQuery = query;
+    _searchResults.clear();
+    makeSearchRequest(SEARCH_ARTISTS);
+}
+
+void SqueezeBoxManager::makeSearchRequest(Command command)
+{
+    _searchRequestId = _requestId;
+    makeRequest(command, "0", {"search:" + _searchQuery});
 }
 
 void SqueezeBoxManager::getStatus()
@@ -54,11 +77,23 @@ void SqueezeBoxManager::getPlaylist(int quantity)
 
 void SqueezeBoxManager::addFile(QString url)
 {
+    QString filter = libraryFilter(url);
+    if (!filter.isEmpty()) {
+        makeRequest(ADD_LIBRARY_ITEM, _currentPlayerId, {filter});
+        return;
+    }
+
     makeRequest(ADD_FILE, _currentPlayerId, {url});
 }
 
 void SqueezeBoxManager::playFile(QString url)
 {
+    QString filter = libraryFilter(url);
+    if (!filter.isEmpty()) {
+        makeRequest(PLAY_LIBRARY_ITEM, _currentPlayerId, {filter});
+        return;
+    }
+
     makeRequest(PLAY_FILE, _currentPlayerId, {url});
 }
 
@@ -197,6 +232,30 @@ void SqueezeBoxManager::onRequestFinished(QNetworkReply *reply)
     case RESCAN:
     case VOLUME:
     case DELETE:
+    case ADD_LIBRARY_ITEM:
+    case PLAY_LIBRARY_ITEM:
+        break;
+    case SEARCH_ARTISTS:
+        if (requestId != _searchRequestId) break;
+        _searchResults += artistsFromJson(root["result"].toObject());
+        makeSearchRequest(SEARCH_ALBUMS);
+        break;
+    case SEARCH_ALBUMS:
+        if (requestId != _searchRequestId) break;
+        _searchResults += albumsFromJson(root["result"].toObject());
+        makeSearchRequest(SEARCH_TRACKS);
+        break;
+    case SEARCH_TRACKS:
+        if (requestId != _searchRequestId) break;
+        _albumParentPath = SEARCH_PREFIX + _searchQuery;
+        emit gotLibraryItems(_searchResults + tracksFromJson(root["result"].toObject()), "/");
+        break;
+    case ARTIST_ALBUMS:
+        _albumParentPath = ARTIST_PREFIX + request.params.first().section(':', 1);
+        emit gotLibraryItems(albumsFromJson(root["result"].toObject()), SEARCH_PREFIX + _searchQuery);
+        break;
+    case ALBUM_TRACKS:
+        emit gotLibraryItems(tracksFromJson(root["result"].toObject()), _albumParentPath);
         break;
     case SYNC:
         return onGotSyncPlayers(root["result"].toObject(), request.params);
@@ -304,6 +363,20 @@ QStringList SqueezeBoxManager::getCommand(Command command)
         return {"playlist", "delete"};
     case VERSION:
         return {"version", "?"};
+    case SEARCH_ARTISTS:
+        return {"artists", "0", "100"};
+    case SEARCH_ALBUMS:
+        return {"albums", "0", "100", "tags:la"};
+    case ARTIST_ALBUMS:
+        return {"albums", "0", "1000", "tags:l"};
+    case SEARCH_TRACKS:
+        return {"titles", "0", "100", "tags:ua"};
+    case ALBUM_TRACKS:
+        return {"titles", "0", "1000", "tags:u", "sort:tracknum"};
+    case ADD_LIBRARY_ITEM:
+        return {"playlistcontrol", "cmd:add"};
+    case PLAY_LIBRARY_ITEM:
+        return {"playlistcontrol", "cmd:load"};
     }
 
     return {};
@@ -361,6 +434,72 @@ void SqueezeBoxManager::onGotMusicFolder(QJsonObject result, QStringList params)
     }
 
     emit gotMusicFolder(musicFolder);
+}
+
+QString SqueezeBoxManager::libraryFilter(QString path)
+{
+    if (path.startsWith(ARTIST_PREFIX)) return "artist_id:" + path.mid(ARTIST_PREFIX.size());
+    if (path.startsWith(ALBUM_PREFIX)) return "album_id:" + path.mid(ALBUM_PREFIX.size());
+
+    return {};
+}
+
+QVector<SqueezeBoxManager::File> SqueezeBoxManager::artistsFromJson(QJsonObject result)
+{
+    QVector<File> artists;
+
+    for (const QJsonValue &value : result["artists_loop"].toArray()) {
+        QJsonObject artist = value.toObject();
+
+        artists.append({
+            .name = artist["artist"].toString(),
+            .id = artist["id"].toVariant().toInt(),
+            .type = FileType::Folder,
+            .url = ARTIST_PREFIX + artist["id"].toVariant().toString(),
+        });
+    }
+
+    return artists;
+}
+
+QVector<SqueezeBoxManager::File> SqueezeBoxManager::albumsFromJson(QJsonObject result)
+{
+    QVector<File> albums;
+
+    for (const QJsonValue &value : result["albums_loop"].toArray()) {
+        QJsonObject album = value.toObject();
+        QString name = album["album"].toString();
+        QString artist = album["artist"].toString();
+
+        albums.append({
+            .name = artist.isEmpty() ? name : name + " - " + artist,
+            .id = album["id"].toVariant().toInt(),
+            .type = FileType::Folder,
+            .url = ALBUM_PREFIX + album["id"].toVariant().toString(),
+        });
+    }
+
+    return albums;
+}
+
+QVector<SqueezeBoxManager::File> SqueezeBoxManager::tracksFromJson(QJsonObject result)
+{
+    QVector<File> tracks;
+
+    for (const QJsonValue &value : result["titles_loop"].toArray()) {
+        QJsonObject track = value.toObject();
+        QString title = track["title"].toString();
+        QString artist = track["artist"].toString();
+
+        tracks.append({
+            .name = artist.isEmpty() ? title : title + " - " + artist,
+            .id = track["id"].toVariant().toInt(),
+            .type = FileType::Track,
+            .url = track["url"].toString(),
+        });
+    }
+
+    return tracks;
 }
 
 void SqueezeBoxManager::onGotStatus(QJsonObject result)
@@ -456,10 +595,14 @@ void SqueezeBoxManager::onGotPlaylist(QJsonObject result)
 
 void SqueezeBoxManager::onGotSyncPlayers(QJsonObject result, QStringList params)
 {
-    if (params.first() != "?") return;
+    if (params.first() != "?") {
+        getSyncPlayers();
+        return;
+    }
 
     if (result["_sync"].toString() == "-") {
         emit gotSyncPlayers({});
+        return;
     }
 
     QStringList players = result["_sync"].toString().split(',');

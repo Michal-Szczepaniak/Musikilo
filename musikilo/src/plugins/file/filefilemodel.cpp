@@ -31,19 +31,11 @@ void FileFileModel::getFilesList(QString path)
     QDir dir(_path + path);
     qDebug() << "Path: " << path;
 
-    QStringList nameFilters;
-    nameFilters << "*.mp3"
-            << "*.flac"
-            << "*.ogg"
-            << "*.wav"
-            << "*.opus"
-            << "*.m4a";
-
     QDir::Filters filters = QDir::Dirs | QDir::AllDirs | QDir::Files | QDir::NoSymLinks | QDir::NoDot;
     if (path == "/") {
         filters |= QDir::NoDotDot;
     }
-    QFileInfoList files = dir.entryInfoList(nameFilters, filters);
+    QFileInfoList files = dir.entryInfoList(audioFilters(), filters);
     std::sort(files.begin(), files.end(),
         [](const QFileInfo &a, const QFileInfo &b)
         {
@@ -103,18 +95,58 @@ void FileFileModel::getFilesList(QString path)
     endResetModel();
 }
 
+void FileFileModel::search(QString query)
+{
+    QList<File> folders;
+    QList<File> tracks;
+
+    QDirIterator it(_path, audioFilters(), QDir::AllDirs | QDir::Files | QDir::NoSymLinks | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+
+    while (it.hasNext()) {
+        it.next();
+        if (!it.fileName().contains(query, Qt::CaseInsensitive)) continue;
+
+        QFileInfo fileInfo = it.fileInfo();
+        QString path = fileInfo.absoluteFilePath().replace(_path, "");
+
+        if (fileInfo.isDir()) {
+            folders.append({
+                .name = fileInfo.fileName(),
+                .path = path + "/",
+                .type = Folder,
+            });
+        } else {
+            tracks.append({
+                .name = fileInfo.fileName(),
+                .path = path,
+                .type = Track,
+            });
+        }
+    }
+
+    auto byName = [](const File &a, const File &b) {
+        return QString::localeAwareCompare(a.name, b.name) < 0;
+    };
+    std::sort(folders.begin(), folders.end(), byName);
+    std::sort(tracks.begin(), tracks.end(), byName);
+
+    beginResetModel();
+    _filesList.clear();
+    _filesList.append({
+        .name = "..",
+        .path = "/",
+        .type = Folder,
+    });
+    _filesList.append(folders);
+    _filesList.append(tracks);
+    endResetModel();
+}
+
 QList<FileFileModel::File> FileFileModel::getFiles(QString path)
 {
     QList<File> files;
-    QStringList nameFilters;
-    nameFilters << "*.mp3"
-                << "*.flac"
-                << "*.ogg"
-                << "*.wav"
-                << "*.opus"
-                << "*.m4a";
 
-    QDirIterator it(_path + path, nameFilters, QDir::Files, QDirIterator::Subdirectories);
+    QDirIterator it(_path + path, audioFilters(), QDir::Files, QDirIterator::Subdirectories);
 
     while (it.hasNext()) {
         it.next();
@@ -193,6 +225,11 @@ QHash<int, QByteArray> FileFileModel::roleNames() const
     roles[Path] = "path";
     roles[isDir] = "isDir";
     return roles;
+}
+
+QStringList FileFileModel::audioFilters()
+{
+    return {"*.mp3", "*.flac", "*.ogg", "*.wav", "*.opus", "*.m4a"};
 }
 
 QString FileFileModel::getPreviousPath(QString path)

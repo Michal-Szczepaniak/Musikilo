@@ -64,6 +64,20 @@ void TauonFileModel::getFilesList(QString path)
     endResetModel();
 }
 
+void TauonFileModel::search(QString query)
+{
+    beginResetModel();
+    _entries.clear();
+    _entries.append({
+        .name = "..",
+        .path = "/",
+        .id = 0,
+        .type = TauonManager::Folder,
+    });
+    _entries += _manager->search(query);
+    endResetModel();
+}
+
 QHash<int, QByteArray> TauonFileModel::roleNames() const
 {
     QHash<int, QByteArray> roles;

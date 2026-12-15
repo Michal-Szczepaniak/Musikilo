@@ -3,7 +3,9 @@
 MPDFileModel::MPDFileModel(NetworkAccess *mpd, QObject *parent) : FileModelInterface(parent), _mpd(mpd)
 {
     connect(_mpd, &NetworkAccess::filesReady, this, &MPDFileModel::onFilesReady);
+    connect(_mpd, &NetworkAccess::trackListReady, this, &MPDFileModel::onSearchReady);
     connect(this, &MPDFileModel::getMPDFilesList, _mpd, &NetworkAccess::getDirectory);
+    connect(this, &MPDFileModel::searchMPDTracks, _mpd, &NetworkAccess::searchTracks);
 }
 
 int MPDFileModel::rowCount(const QModelIndex &parent) const
@@ -36,6 +38,16 @@ QVariant MPDFileModel::data(const QModelIndex &index, int role) const
 void MPDFileModel::getFilesList(QString path)
 {
     emit getMPDFilesList(path);
+}
+
+void MPDFileModel::search(QString query)
+{
+    _searchQuery = query;
+
+    QString escaped = query;
+    escaped.replace("\\", "\\\\").replace("\"", "\\\"");
+
+    emit searchMPDTracks(QStringList({"any", escaped}));
 }
 
 QHash<int, QByteArray> MPDFileModel::roleNames() const
@@ -84,6 +96,44 @@ void MPDFileModel::onFilesReady(QList<QObject *> *filesList)
 
     endResetModel();
     delete filesList;
+}
+
+void MPDFileModel::onSearchReady(QList<MpdTrack *> *tracks)
+{
+    QStringList directories;
+    QList<MpdFileEntry*> files;
+
+    for (MpdTrack *track : *tracks) {
+        QString uri = track->getFileUri();
+        QString directory = uri.section('/', 0, -2);
+
+        if (track->getAlbum().contains(_searchQuery, Qt::CaseInsensitive) && !directory.isEmpty()) {
+            if (!directories.contains(directory)) directories.append(directory);
+
+            if (!track->getTitle().contains(_searchQuery, Qt::CaseInsensitive)) {
+                delete track;
+                continue;
+            }
+        }
+
+        files.append(new MpdFileEntry(directory.isEmpty() ? "/" : directory, uri.section('/', -1), MpdFileEntry::MpdFileType_File, track));
+    }
+
+    delete tracks;
+
+    beginResetModel();
+    qDeleteAll(_filesList);
+    _filesList.clear();
+
+    _filesList.append(new MpdFileEntry("/", "..", MpdFileEntry::MpdFileType_Directory));
+
+    for (const QString &directory : directories) {
+        QString parent = directory.section('/', 0, -2);
+        _filesList.append(new MpdFileEntry(parent.isEmpty() ? "/" : parent, directory.section('/', -1), MpdFileEntry::MpdFileType_Directory));
+    }
+
+    _filesList.append(files);
+    endResetModel();
 }
 
 QString MPDFileModel::getPreviousPath(MpdFileEntry *file)

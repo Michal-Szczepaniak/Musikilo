@@ -3,7 +3,7 @@
 
 #include <src/playerinterface.h>
 
-#include <QMediaPlayer>
+#include <src/audioplayer.h>
 #include <qwebdav.h>
 
 class WebDavPlayer : public PlayerInterface
@@ -12,7 +12,7 @@ class WebDavPlayer : public PlayerInterface
 public:
     WebDavPlayer(QWebdav *webdav, QObject *parent = nullptr);
 
-    QMediaPlayer::State getState();
+    PlaybackState getState();
 
     void play(QString path);
     void play();
@@ -42,7 +42,7 @@ public:
 
 private:
     QWebdav *_webdav;
-    QMediaPlayer _mediaPlayer;
+    AudioPlayer _mediaPlayer;
     QSettings _settings;
 };
 

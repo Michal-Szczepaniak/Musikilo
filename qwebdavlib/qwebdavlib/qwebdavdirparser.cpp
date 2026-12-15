@@ -58,7 +58,11 @@ QWebdavDirParser::QWebdavDirParser(QObject *parent) : QObject(parent)
   ,m_busy(false)
   ,m_abort(false)
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    m_mutex.reset(new QRecursiveMutex);
+#else
     m_mutex.reset(new QMutex(QMutex::Recursive));
+#endif
 }
 
 QWebdavDirParser::~QWebdavDirParser()
@@ -88,6 +92,7 @@ bool QWebdavDirParser::listDirectory(QWebdav *pWebdav, const QString &path, int 
 
     m_webdav = pWebdav;
     m_path = path;
+    m_rootPath = pWebdav->rootPath();
     m_busy = true;
     m_abort = false;
     m_includeRequestedURI = false;
@@ -117,10 +122,42 @@ bool QWebdavDirParser::listItem(QWebdav *pWebdav, const QString &path)
 
     m_webdav = pWebdav;
     m_path = path;
+    m_rootPath = pWebdav->rootPath();
     m_busy = true;
     m_includeRequestedURI = true;
 
     m_reply = pWebdav->list(path, 0);
+
+    if (!m_dirList.isEmpty())
+        m_dirList.clear();
+
+    connect(m_reply, SIGNAL(finished()), this, SLOT(replyFinished()));
+
+    return true;
+}
+
+bool QWebdavDirParser::search(QWebdav *pWebdav, const QString &name)
+{
+    if (m_busy)
+        return false;
+
+    if (m_reply!=0)
+        return false;
+
+    if (pWebdav==0)
+        return false;
+
+    if (pWebdav->searchRootPath().isEmpty())
+        return false;
+
+    m_webdav = pWebdav;
+    m_path = "/";
+    m_rootPath = pWebdav->searchRootPath();
+    m_busy = true;
+    m_abort = false;
+    m_includeRequestedURI = true;
+
+    m_reply = pWebdav->searchByName(name);
 
     if (!m_dirList.isEmpty())
         m_dirList.clear();
@@ -312,7 +349,7 @@ void QWebdavDirParser::parseMultiResponse(const QByteArray &data)
 
         // container without slash at the end is a wrong answer
         // remove this item from the list
-        if ((!m_includeRequestedURI) && m_dirList.last().isDir() && !responseName.endsWith("/")) {
+        if ((!m_includeRequestedURI) && !m_dirList.isEmpty() && m_dirList.last().isDir() && !responseName.endsWith("/")) {
 
             if (responseName.startsWith("http")) {
                 // box.com
@@ -374,7 +411,8 @@ void QWebdavDirParser::davParsePropstats(const QString &path, const QDomNodeList
 #endif
 
     // name
-    QStringList pathElements = path_.split('/', QString::SkipEmptyParts);
+    QStringList pathElements = path_.split('/');
+    pathElements.removeAll(QString());
     name = pathElements.isEmpty() ? "/" : pathElements.back();
 
     for ( int i = 0; i < propstats.count(); i++) {
@@ -480,7 +518,7 @@ void QWebdavDirParser::davParsePropstats(const QString &path, const QDomNodeList
         }
     }
 
-    path_.remove(0,m_webdav->rootPath().size());
+    path_.remove(0,m_rootPath.size());
 
 #ifdef QWEBDAVITEM_EXTENDED_PROPERTIES
     m_dirList.append(QWebdavItem(path_, name,

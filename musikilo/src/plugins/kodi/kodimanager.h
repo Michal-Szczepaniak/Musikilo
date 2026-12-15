@@ -47,6 +47,9 @@ public:
         SELECT,
         EXECUTE_ACTION,
         FILE_DETAILS,
+        SEARCH_TVSHOWS,
+        SEARCH_MOVIES,
+        SEARCH_MUSICVIDEOS,
     };
 
     struct Request {
@@ -96,6 +99,7 @@ public:
     void setConnectionSettings(QString host, int port);
 
     void getFilesList(QString path);
+    void search(QString query);
     void getPlaylist();
     void getSources();
     void getStatus();
@@ -135,6 +139,7 @@ signals:
     void gotStatus(Status status);
     void gotFileList(QVector<File> folder);
     void gotSources(QVector<File> folder);
+    void gotSearchResults(QVector<File> results);
     void gotPlaylist(QVector<PlaylistItem> playlist);
 
 public slots:
@@ -149,8 +154,11 @@ private:
     int _port;
     QNetworkAccessManager _manager;
     Status _status{};
+    QVector<File> _searchResults{};
+    int _searchRequestId = 0;
 
     void makeRequest(Command command, QJsonObject parameters = {});
+    void makeSearchRequest(Command command, QJsonValue query);
     QString getCommand(Command command);
     QMap<int, Request> _requests{};
     FileType fileTypeFromString(QString type);
@@ -163,6 +171,7 @@ private:
     void onGotSources(QJsonObject result);
     void onGotFileList(QJsonObject result);
     void onGotFileDetails(QJsonObject result);
+    void onGotSearchResults(Request request, QJsonObject result);
 };
 
 #endif // KODIMANAGER_H

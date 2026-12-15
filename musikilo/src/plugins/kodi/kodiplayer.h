@@ -15,7 +15,7 @@ class KodiPlayer : public PlayerInterface
 public:
     explicit KodiPlayer(KodiManager *manager, QObject *parent = nullptr);
 
-    QMediaPlayer::State getState();
+    PlaybackState getState();
 
     void play();
     void pause();

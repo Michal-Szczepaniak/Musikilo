@@ -13,7 +13,7 @@ class MPDPlayer : public PlayerInterface
 public:
     explicit MPDPlayer(NetworkAccess *_mpd, QObject *parent = nullptr);
 
-    QMediaPlayer::State getState();
+    PlaybackState getState();
 
     void play();
     void pause();

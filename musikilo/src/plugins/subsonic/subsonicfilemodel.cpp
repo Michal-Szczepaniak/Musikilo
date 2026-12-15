@@ -33,6 +33,11 @@ void SubsonicFileModel::getFilesList(QString path)
     _manager->getFilesList(path);
 }
 
+void SubsonicFileModel::search(QString query)
+{
+    _manager->search(query);
+}
+
 QHash<int, QByteArray> SubsonicFileModel::roleNames() const
 {
     QHash<int, QByteArray> roles;

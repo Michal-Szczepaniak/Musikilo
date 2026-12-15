@@ -22,7 +22,6 @@
 
 #include <QObject>
 
-#include <QMediaContent>
 #include <src/filemodelinterface.h>
 
 class FileFileModel : public FileModelInterface
@@ -48,6 +47,8 @@ public:
     QVariant data(const QModelIndex & index, int role = Qt::DisplayRole) const;
 
     void getFilesList(QString path);
+    bool isSearchable() const { return true; };
+    void search(QString query);
     QList<File> getFiles(QString path);
     File getFile(QString path);
     void setPath(QString path);
@@ -63,6 +64,7 @@ private:
     QList<File> _filesList;
 
     QString getPreviousPath(QString path);
+    static QStringList audioFilters();
 };
 
 #endif // FILEFILEMODEL_H

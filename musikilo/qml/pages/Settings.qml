@@ -20,22 +20,11 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.Configuration 1.0
-import org.nemomobile.ofono 1.0
 
 Item {
     id: settingsPage
 
     implicitHeight: swipeView.height; implicitWidth: swipeView.width
-
-    OfonoModemManager { id: modemManager }
-
-    Connections {
-        target: modemManager
-        onReadyChanged: {
-            var key = modemManager.imeiCodes.join("");
-            simpleCrypt.key = key;
-        }
-    }
 
     SilicaFlickable {
         anchors.fill: parent

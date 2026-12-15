@@ -2,7 +2,7 @@
 #define PLAYERINTERFACE_H
 
 #include <QObject>
-#include <QMediaPlayer>
+#include "playbackstate.h"
 
 class PlayerInterface : public QObject
 {
@@ -11,7 +11,7 @@ public:
     PlayerInterface(QObject *parent = nullptr) : QObject(parent) {};
     virtual ~PlayerInterface(){};
 
-    virtual QMediaPlayer::State getState() = 0;
+    virtual PlaybackState getState() = 0;
 
     virtual void play() = 0;
     virtual void pause() = 0;

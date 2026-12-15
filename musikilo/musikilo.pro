@@ -1,13 +1,12 @@
 TARGET = musikilo
 
-QT += core network xml multimedia dbus
+QT += core network xml multimedia dbus qml
 
-CONFIG += link_pkgconfig sailfishapp
+CONFIG += link_pkgconfig
 
 SOURCES += \
     src/filemodel.cpp \
     src/filemodelinterface.cpp \
-    src/musikilo.cpp \
     src/player.cpp \
     src/playerinterface.cpp \
     src/playlistmodel.cpp \
@@ -50,8 +49,9 @@ SOURCES += \
     src/plugins/http/httpplaylistmodel.cpp \
     src/plugins/http/httpplugin.cpp \
     src/albumartfetcher.cpp \
-    src/settingsmanager.cpp \
-    src/simplecrypt.cpp
+    src/audioplayer.cpp \
+    src/passwordcipher.cpp \
+    src/settingsmanager.cpp
 
 HEADERS += \
     src/filemodel.h \
@@ -99,47 +99,62 @@ HEADERS += \
     src/plugins/http/httpplaylistmodel.h \
     src/plugins/http/httpplugin.h \
     src/albumartfetcher.h \
-    src/settingsmanager.h \
-    src/simplecrypt.h
-
-DISTFILES += \
-    qml/Musikilo.qml \
-    musikilo.desktop \
-    qml/components/TabHeader.qml \
-    qml/cover/CoverPage.qml \
-    qml/pages/FilesList.qml \
-    qml/pages/Main.qml \
-    qml/pages/SongDetails.qml \
-    qml/pages/Settings.qml \
-    qml/pages/SongsList.qml \
-    qml/pages/About.qml \
-    qml/pages/NewPluginDialog.qml \
-    qml/pages/EditPluginDialog.qml \
-    qml/pages/plugins/MPDControls.qml \
-    qml/pages/plugins/SqueezeBoxControls.qml \
-    qml/pages/plugins/TauonControls.qml \
-    qml/pages/plugins/KodiControls.qml \
-    qml/pages/plugins/SubsonicControls.qml \
-    qml/dialogs/NextcloudSettingsDialog.qml \
-    qml/dialogs/MPDSettingsDialog.qml \
-    qml/dialogs/SqueezeBoxSettingsDialog.qml \
-    qml/dialogs/TauonSettingsDialog.qml \
-    qml/dialogs/KodiSettingsDialog.qml \\
-    qml/dialogs/SubsonicSettingsDialog.qml \
-    qml/dialogs/FileSettingsDialog.qml \
-    qml/dialogs/HttpSettingsDialog.qml \
-    translations/*.ts
+    src/audioplayer.h \
+    src/passwordcipher.h \
+    src/playbackstate.h \
+    src/settingsmanager.h
 
 RESOURCES += \
     qml/resources/resources.qrc
 
-SAILFISHAPP_ICONS = 86x86 108x108 128x128 172x172
+greaterThan(QT_MAJOR_VERSION, 5) {
+    include(desktop/desktop.pri)
 
-# to disable building translations every time, comment out the
-# following CONFIG line
-CONFIG += sailfishapp_i18n
+    SOURCES += \
+        src/audioplayer_desktop.cpp
+} else {
+    CONFIG += sailfishapp
 
-TRANSLATIONS += translations/musikilo-*.ts
+    SOURCES += \
+        src/audioplayer_sfos.cpp \
+        src/musikilo.cpp
+
+    DISTFILES += \
+        qml/Musikilo.qml \
+        musikilo.desktop \
+        qml/components/TabHeader.qml \
+        qml/cover/CoverPage.qml \
+        qml/pages/FilesList.qml \
+        qml/pages/Main.qml \
+        qml/pages/SongDetails.qml \
+        qml/pages/Settings.qml \
+        qml/pages/SongsList.qml \
+        qml/pages/About.qml \
+        qml/pages/NewPluginDialog.qml \
+        qml/pages/EditPluginDialog.qml \
+        qml/pages/plugins/MPDControls.qml \
+        qml/pages/plugins/SqueezeBoxControls.qml \
+        qml/pages/plugins/TauonControls.qml \
+        qml/pages/plugins/KodiControls.qml \
+        qml/pages/plugins/SubsonicControls.qml \
+        qml/dialogs/NextcloudSettingsDialog.qml \
+        qml/dialogs/MPDSettingsDialog.qml \
+        qml/dialogs/SqueezeBoxSettingsDialog.qml \
+        qml/dialogs/TauonSettingsDialog.qml \
+        qml/dialogs/KodiSettingsDialog.qml \
+        qml/dialogs/SubsonicSettingsDialog.qml \
+        qml/dialogs/FileSettingsDialog.qml \
+        qml/dialogs/HttpSettingsDialog.qml \
+        translations/*.ts
+
+    SAILFISHAPP_ICONS = 86x86 108x108 128x128 172x172
+
+    # to disable building translations every time, comment out the
+    # following CONFIG line
+    CONFIG += sailfishapp_i18n
+
+    TRANSLATIONS += translations/musikilo-*.ts
+}
 
 # qwebdavlib
 DEFINES += QWEBDAVITEM_EXTENDED_PROPERTIES

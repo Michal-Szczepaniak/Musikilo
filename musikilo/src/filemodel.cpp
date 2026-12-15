@@ -49,21 +49,36 @@ void FileModel::getFilesList(QString path)
     _fileModel->getFilesList(path);
 }
 
+void FileModel::search(QString query)
+{
+    query = query.trimmed();
+    if (query.isEmpty() || !isSearchable()) return;
+
+    _fileModel->search(query);
+}
+
+bool FileModel::isSearchable() const
+{
+    return _fileModel != nullptr && _fileModel->isSearchable();
+}
+
 void FileModel::onPluginChange()
 {
-    auto plugin = _settingsManager->getCurrentPlugin();
-    if (plugin != nullptr) {
-        beginResetModel();
-        if (_fileModel != nullptr) {
-            disconnect(_modelResetSigal);
-            disconnect(_errorOccuredSignal);
-        }
+    beginResetModel();
+    if (_fileModel != nullptr) {
+        disconnect(_modelResetSigal);
+        disconnect(_errorOccuredSignal);
+    }
 
-        _fileModel = plugin->getFileModel();
+    auto plugin = _settingsManager->getCurrentPlugin();
+    _fileModel = plugin != nullptr ? plugin->getFileModel() : nullptr;
+    if (_fileModel != nullptr) {
         _modelResetSigal = connect(_fileModel, &FileModelInterface::modelReset, this, &FileModel::onModelReset);
         _errorOccuredSignal = connect(_fileModel, &FileModelInterface::errorOccured, this, &FileModel::errorOccured);
-        endResetModel();
     }
+    endResetModel();
+
+    emit searchableChanged();
 }
 
 void FileModel::onModelReset()

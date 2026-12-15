@@ -18,19 +18,24 @@ public:
     QVariant data(const QModelIndex & index, int role = Qt::DisplayRole) const;
 
     void getFilesList(QString path);
+    bool isSearchable() const { return true; };
+    void search(QString query);
 
 protected:
     QHash<int, QByteArray> roleNames() const;
 
 signals:
     void getMPDFilesList(QString path);
+    void searchMPDTracks(QVariant request);
 
 public slots:
     void onFilesReady(QList<QObject*> *filesList);
+    void onSearchReady(QList<MpdTrack*> *tracks);
 
 private:
     NetworkAccess *_mpd;
     QList<MpdFileEntry*> _filesList;
+    QString _searchQuery;
 
     QString getPreviousPath(MpdFileEntry *file);
 };

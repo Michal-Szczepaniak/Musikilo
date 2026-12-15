@@ -1,0 +1,27 @@
+<RCC>
+    <qresource prefix="/desktop">
+        <file alias="musikilo.png">../icons/128x128/musikilo.png</file>
+        <file>qml/AboutDialog.qml</file>
+        <file>qml/Controls.js</file>
+        <file>qml/ContentPage.qml</file>
+        <file>qml/ControlsPage.qml</file>
+        <file>qml/FoldersPage.qml</file>
+        <file>qml/InfoPage.qml</file>
+        <file>qml/ListItem.qml</file>
+        <file>qml/Main.qml</file>
+        <file>qml/MessageBar.qml</file>
+        <file>qml/PlainToolBar.qml</file>
+        <file>qml/PlayQueue.qml</file>
+        <file>qml/PlaybackBar.qml</file>
+        <file>qml/Sidebar.qml</file>
+        <file>qml/SourceDialog.qml</file>
+        <file>qml/SourceTypes.js</file>
+        <file>qml/SourcesPage.qml</file>
+        <file>qml/Turntable.qml</file>
+        <file>qml/controls/ControlGroup.qml</file>
+        <file>qml/controls/KodiControls.qml</file>
+        <file>qml/controls/MpdControls.qml</file>
+        <file>qml/controls/SqueezeBoxControls.qml</file>
+        <file>qml/controls/TauonControls.qml</file>
+    </qresource>
+</RCC>

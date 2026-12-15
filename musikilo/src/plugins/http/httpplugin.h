@@ -27,11 +27,11 @@ public:
     void deactivate();
 
 private:
+    QString _path{};
+    QNetworkAccessManager _manager;
     std::unique_ptr<HttpFileModel> _fileModel;
     std::unique_ptr<HttpPlaylistModel> _playlistModel;
     std::unique_ptr<HttpPlayer> _player;
-    QString _path{};
-    QNetworkAccessManager _manager;
 };
 
 #endif // HTTPPLUGIN_H

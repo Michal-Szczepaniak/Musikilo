@@ -7,4 +7,6 @@ SUBDIRS += \
     qwebdavlib/qwebdavlib \
     smpc
 
-OTHER_FILES += rpm/musikilo.spec
+OTHER_FILES += \
+    rpm/musikilo.spec \
+    rpm/musikilo-desktop.spec

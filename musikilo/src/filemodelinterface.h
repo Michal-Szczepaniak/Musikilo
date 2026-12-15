@@ -17,6 +17,8 @@ public:
     virtual ~FileModelInterface(){};
 
     virtual void getFilesList(QString path) = 0;
+    virtual bool isSearchable() const = 0;
+    virtual void search(QString query) = 0;
 
 signals:
     void errorOccured(QString error);

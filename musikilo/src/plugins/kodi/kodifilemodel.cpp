@@ -4,6 +4,7 @@ KodiFileModel::KodiFileModel(KodiManager *manager, QObject *parent) : FileModelI
 {
     connect(_manager, &KodiManager::gotFileList, this, &KodiFileModel::onGotFileList);
     connect(_manager, &KodiManager::gotSources, this, &KodiFileModel::onGotSources);
+    connect(_manager, &KodiManager::gotSearchResults, this, &KodiFileModel::onGotSearchResults);
 }
 
 int KodiFileModel::rowCount(const QModelIndex &parent) const
@@ -32,6 +33,11 @@ QVariant KodiFileModel::data(const QModelIndex &index, int role) const
 void KodiFileModel::getFilesList(QString path)
 {
     _manager->getFilesList(path);
+}
+
+void KodiFileModel::search(QString query)
+{
+    _manager->search(query);
 }
 
 QHash<int, QByteArray> KodiFileModel::roleNames() const
@@ -100,6 +106,19 @@ void KodiFileModel::onGotSources(QVector<KodiManager::File> sources)
     endResetModel();
 
     _sources = sources;
+}
+
+void KodiFileModel::onGotSearchResults(QVector<KodiManager::File> results)
+{
+    beginResetModel();
+    _entries.clear();
+    _entries.append({
+        .name = "..",
+        .path = "/",
+        .type = KodiManager::Folder,
+    });
+    _entries += results;
+    endResetModel();
 }
 
 QString KodiFileModel::getPreviousPath(QString path)

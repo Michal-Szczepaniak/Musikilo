@@ -15,7 +15,7 @@ class TauonPlayer : public PlayerInterface
 public:
     explicit TauonPlayer(TauonManager *manager, QObject *parent = nullptr);
 
-    QMediaPlayer::State getState();
+    PlaybackState getState();
 
     void play();
     void pause();

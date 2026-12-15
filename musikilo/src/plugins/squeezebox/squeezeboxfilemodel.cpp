@@ -4,6 +4,7 @@ SqueezeBoxFileModel::SqueezeBoxFileModel(SqueezeBoxManager *manager, QObject *pa
 {
     connect(_manager, &SqueezeBoxManager::gotMusicFolder, this, &SqueezeBoxFileModel::onGotMusicFolder);
     connect(_manager, &SqueezeBoxManager::gotTopMusicFolder, this, &SqueezeBoxFileModel::onGotTopMusicFolder);
+    connect(_manager, &SqueezeBoxManager::gotLibraryItems, this, &SqueezeBoxFileModel::onGotLibraryItems);
 }
 
 int SqueezeBoxFileModel::rowCount(const QModelIndex &parent) const
@@ -36,6 +37,11 @@ void SqueezeBoxFileModel::getFilesList(QString path)
     } else {
         _manager->getFilesList(path);
     }
+}
+
+void SqueezeBoxFileModel::search(QString query)
+{
+    _manager->search(query);
 }
 
 QHash<int, QByteArray> SqueezeBoxFileModel::roleNames() const
@@ -84,6 +90,20 @@ void SqueezeBoxFileModel::onGotTopMusicFolder(SqueezeBoxManager::File folder)
     _topPath = folder.url;
 
     getFilesList("/");
+}
+
+void SqueezeBoxFileModel::onGotLibraryItems(QVector<SqueezeBoxManager::File> items, QString parentPath)
+{
+    beginResetModel();
+    _entries.clear();
+    _entries.append({
+        .name = "..",
+        .id = 0,
+        .type = SqueezeBoxManager::Folder,
+        .url = parentPath,
+    });
+    _entries += items;
+    endResetModel();
 }
 
 QString SqueezeBoxFileModel::getPreviousPath(SqueezeBoxManager::File file)

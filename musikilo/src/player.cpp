@@ -5,9 +5,9 @@ Player::Player(SettingsManager *settingsManager, QObject *parent) : QObject(pare
     connect(settingsManager, &SettingsManager::currentPluginChanged, this, &Player::onPluginChange);
 }
 
-QMediaPlayer::State Player::getState()
+PlaybackState Player::getState()
 {
-    if (_player == nullptr) return QMediaPlayer::State::StoppedState;
+    if (_player == nullptr) return QMediaPlayer::StoppedState;
 
     return _player->getState();
 }
@@ -154,22 +154,22 @@ void Player::setPluginControls(QVariantMap controls)
 
 void Player::onPluginChange()
 {
-    auto plugin = _settingsManager->getCurrentPlugin();
-    if (plugin != nullptr) {
-        if (_player != nullptr) {
-            disconnect(_errorOccuredSignal);
-            disconnect(_stateSignal);
-            disconnect(_durationSignal);
-            disconnect(_positionSignal);
-            disconnect(_metadataSignal);
-            disconnect(_controlsSignal);
-            disconnect(_repeatSignal);
-            disconnect(_singleSignal);
-            disconnect(_shuffleSignal);
-            disconnect(_consumeSignal);
-        }
+    if (_player != nullptr) {
+        disconnect(_errorOccuredSignal);
+        disconnect(_stateSignal);
+        disconnect(_durationSignal);
+        disconnect(_positionSignal);
+        disconnect(_metadataSignal);
+        disconnect(_controlsSignal);
+        disconnect(_repeatSignal);
+        disconnect(_singleSignal);
+        disconnect(_shuffleSignal);
+        disconnect(_consumeSignal);
+    }
 
-        _player = plugin->getPlayer();
+    auto plugin = _settingsManager->getCurrentPlugin();
+    _player = plugin != nullptr ? plugin->getPlayer() : nullptr;
+    if (_player != nullptr) {
         _errorOccuredSignal = connect(_player, &PlayerInterface::errorOccured, this, &Player::errorOccured);
         _stateSignal = connect(_player, &PlayerInterface::stateChanged, this, &Player::stateChanged);
         _durationSignal = connect(_player, &PlayerInterface::durationChanged, this, &Player::durationChanged);
