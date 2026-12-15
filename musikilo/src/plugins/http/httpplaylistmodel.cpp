@@ -35,12 +35,14 @@ void HttpPlaylistModel::play(int index)
 
 void HttpPlaylistModel::addSong(QString song)
 {
-    Q_UNUSED(song)
+    _player->setPath(song);
+    _player->play();
 }
 
 void HttpPlaylistModel::playSong(QString song)
 {
-    Q_UNUSED(song)
+    _player->setPath(song);
+    _player->play();
 }
 
 void HttpPlaylistModel::nextSong()

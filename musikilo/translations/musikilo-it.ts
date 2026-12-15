@@ -65,6 +65,29 @@
         <source>Files list</source>
         <translation>Lista file</translation>
     </message>
+    <message>
+        <source>Search</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>HttpFileModel</name>
+    <message>
+        <source>Top voted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Most popular</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Countries</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>HttpPlaylistModel</name>
@@ -358,6 +381,13 @@
     </message>
 </context>
 <context>
+    <name>SettingsManager</name>
+    <message>
+        <source>The saved password was encrypted on another device, enter it again</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SongDetails</name>
     <message>
         <source>Unknown</source>
@@ -449,6 +479,13 @@
     </message>
 </context>
 <context>
+    <name>SubsonicManager</name>
+    <message>
+        <source>Unexpected server response</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SubsonicSettingsDialog</name>
     <message>
         <source>Hostname</source>
@@ -491,6 +528,20 @@
     <message>
         <source>Port</source>
         <translation>Porta</translation>
+    </message>
+</context>
+<context>
+    <name>WebDavFileModel</name>
+    <message>
+        <source>Search needs a Nextcloud root path, like /remote.php/dav/files/username</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WebDavPlaylistModel</name>
+    <message>
+        <source>No audio files found</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>

@@ -21,6 +21,9 @@
 #define HTTPHTTPMODEL_H
 
 #include <QObject>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QUrlQuery>
 
 #include <src/filemodelinterface.h>
 
@@ -28,18 +31,39 @@ class HttpFileModel : public FileModelInterface
 {
     Q_OBJECT
 public:
+    struct Entry {
+        QString name;
+        QString path;
+        bool isDir;
+    };
+
     explicit HttpFileModel(QObject *parent = nullptr);
+
+    void setPath(QString path);
 
     int rowCount(const QModelIndex & parent = QModelIndex()) const;
 
     QVariant data(const QModelIndex & index, int role = Qt::DisplayRole) const;
 
-    void getFilesList(QString path) { Q_UNUSED(path) };
-    bool isSearchable() const { return false; };
-    void search(QString query) { Q_UNUSED(query) };
+    void getFilesList(QString path);
+    bool isSearchable() const { return _path.isEmpty(); };
+    void search(QString query);
 
 protected:
     QHash<int, QByteArray> roleNames() const;
+
+private slots:
+    void onReplyFinished(QNetworkReply *reply);
+
+private:
+    QString _path;
+    QString _currentPath;
+    QVector<Entry> _entries;
+    QNetworkAccessManager _manager;
+
+    void setEntries(QVector<Entry> entries);
+    QUrlQuery stationsQuery(QString path) const;
+    QString parentPath(QString path) const;
 };
 
 #endif // HTTPHTTPMODEL_H

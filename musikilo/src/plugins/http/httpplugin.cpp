@@ -25,6 +25,8 @@ void HttpPlugin::updateConig(QVariantMap settings)
 {
     QString path = settings.value("path").toString();
 
+    _fileModel->setPath(path);
+
     if (_path != path) {
         _path = path;
         _player->setPath(path);
