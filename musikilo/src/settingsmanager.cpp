@@ -4,6 +4,7 @@
 #include <src/plugins/http/httpplugin.h>
 #include <src/plugins/kodi/kodiplugin.h>
 #include <src/plugins/mpd/mpdplugin.h>
+#include <src/plugins/qobuz/qobuzplugin.h>
 #include <src/plugins/squeezebox/squeezeboxplugin.h>
 #include <src/plugins/subsonic/subsonicplugin.h>
 #include <src/plugins/tauon/tauonplugin.h>
@@ -210,6 +211,8 @@ void SettingsManager::createPlugin(QString code)
         plugin = new KodiPlugin;
     } else if (type == "subsonic") {
         plugin = new SubsonicPlugin;
+    } else if (type == "qobuz") {
+        plugin = new QobuzPlugin;
     } else if (type == "file") {
         plugin = new FilePlugin;
     } else if (type == "http") {

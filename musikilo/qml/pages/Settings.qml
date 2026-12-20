@@ -145,6 +145,8 @@ Item {
                                 return qsTr("Kodi");
                             case "subsonic":
                                 return qsTr("Subsonic");
+                            case "qobuz":
+                                return qsTr("Qobuz");
                             case "http":
                                 return qsTr("Internet radio");
                             }

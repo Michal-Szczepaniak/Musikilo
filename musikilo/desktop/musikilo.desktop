@@ -2,9 +2,9 @@
 Type=Application
 Name=Musikilo
 GenericName=Music Player
-Comment=Play music from local files, internet radio, Nextcloud, MPD, Kodi, Subsonic, SqueezeBox and Tauon
+Comment=Play music from local files, internet radio, Nextcloud, MPD, Kodi, Subsonic, Qobuz, SqueezeBox and Tauon
 Icon=musikilo
 Exec=musikilo
 Terminal=false
 Categories=AudioVideo;Audio;Player;Qt;
-Keywords=music;audio;player;mpd;kodi;subsonic;nextcloud;squeezebox;
+Keywords=music;audio;player;mpd;kodi;subsonic;qobuz;nextcloud;squeezebox;

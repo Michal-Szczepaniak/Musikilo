@@ -309,6 +309,10 @@
         <source>Http</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Qobuz</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>NextcloudSettingsDialog</name>
@@ -330,6 +334,134 @@
     </message>
     <message>
         <source>Port</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>QobuzControls</name>
+    <message>
+        <source>Qobuz controls</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add track to favorites</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove track from favorites</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add album to favorites</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove album from favorites</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add artist to favorites</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove artist from favorites</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New playlist name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>QobuzManager</name>
+    <message>
+        <source>Favorite albums</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Favorite artists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Favorite tracks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playlists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open this folder and pick something from it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Qobuz didn&apos;t accept the user token, it may have expired</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This track can&apos;t be streamed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Qobuz doesn&apos;t allow streaming this track with your subscription</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>QobuzPlayer</name>
+    <message>
+        <source>Created %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deleted %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Added to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>QobuzSettingsDialog</name>
+    <message>
+        <source>App ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>App secret</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>User token</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quality</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MP3 320 kbps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CD (16 bit, 44.1 kHz)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hi-Res up to 96 kHz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hi-Res up to 192 kHz</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -377,6 +509,10 @@
     </message>
     <message>
         <source>Internet radio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Qobuz</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

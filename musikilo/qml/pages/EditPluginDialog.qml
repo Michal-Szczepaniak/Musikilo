@@ -69,6 +69,8 @@ Dialog {
                             return kodiSettingsDialog;
                         case "subsonic":
                             return subsonicSettingsDialog;
+                        case "qobuz":
+                            return qobuzSettingsDialog;
                         case "file":
                             return fileSettingsDialog;
                         case "http":
@@ -123,6 +125,14 @@ Dialog {
         id: subsonicSettingsDialog
 
         SubsonicSettingsDialog {
+
+        }
+    }
+
+    Component {
+        id: qobuzSettingsDialog
+
+        QobuzSettingsDialog {
 
         }
     }

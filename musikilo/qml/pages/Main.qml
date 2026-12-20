@@ -58,6 +58,8 @@ Page {
                         return tauonControls;
                     case "kodi":
                         return kodiControls;
+                    case "qobuz":
+                        return qobuzControls;
                     default:
                         return noControls;
                     }
@@ -197,6 +199,12 @@ Page {
         id: kodiControls
 
         KodiControls {}
+    }
+
+    Component {
+        id: qobuzControls
+
+        QobuzControls {}
     }
 
     Component {

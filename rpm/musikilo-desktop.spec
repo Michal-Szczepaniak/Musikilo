@@ -1,7 +1,7 @@
 Name:           musikilo
 Version:        2.6.2
 Release:        0
-Summary:        Music player for local files, radio, Nextcloud, MPD, Kodi, Subsonic and SqueezeBox
+Summary:        Music player for local files, radio, Nextcloud, Qobuz, MPD, Kodi, Subsonic and SqueezeBox
 License:        GPL-3.0-or-later
 URL:            https://github.com/Michal-Szczepaniak/Musikilo
 Source0:        %{name}-%{version}.tar.bz2
@@ -26,7 +26,7 @@ Recommends:     kf6-qqc2-desktop-style
 Suggests:       squeezelite
 
 %description
-Musikilo plays music from local files, internet radio, Nextcloud (WebDAV)
+Musikilo plays music from local files, internet radio, Nextcloud (WebDAV), Qobuz
 and Subsonic, and remote controls MPD, Kodi, SqueezeBox and Tauon.
 
 %prep

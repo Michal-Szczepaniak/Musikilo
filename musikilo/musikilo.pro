@@ -40,6 +40,11 @@ SOURCES += \
     src/plugins/subsonic/subsonicplayer.cpp \
     src/plugins/subsonic/subsonicplaylistmodel.cpp \
     src/plugins/subsonic/subsonicplugin.cpp \
+    src/plugins/qobuz/qobuzfilemodel.cpp \
+    src/plugins/qobuz/qobuzmanager.cpp \
+    src/plugins/qobuz/qobuzplayer.cpp \
+    src/plugins/qobuz/qobuzplaylistmodel.cpp \
+    src/plugins/qobuz/qobuzplugin.cpp \
     src/plugins/file/filefilemodel.cpp \
     src/plugins/file/fileplayer.cpp \
     src/plugins/file/fileplaylistmodel.cpp \
@@ -90,6 +95,11 @@ HEADERS += \
     src/plugins/subsonic/subsonicplayer.h \
     src/plugins/subsonic/subsonicplaylistmodel.h \
     src/plugins/subsonic/subsonicplugin.h \
+    src/plugins/qobuz/qobuzfilemodel.h \
+    src/plugins/qobuz/qobuzmanager.h \
+    src/plugins/qobuz/qobuzplayer.h \
+    src/plugins/qobuz/qobuzplaylistmodel.h \
+    src/plugins/qobuz/qobuzplugin.h \
     src/plugins/file/filefilemodel.h \
     src/plugins/file/fileplayer.h \
     src/plugins/file/fileplaylistmodel.h \
@@ -140,6 +150,7 @@ greaterThan(QT_MAJOR_VERSION, 5) {
         qml/pages/plugins/SqueezeBoxControls.qml \
         qml/pages/plugins/TauonControls.qml \
         qml/pages/plugins/KodiControls.qml \
+        qml/pages/plugins/QobuzControls.qml \
         qml/pages/plugins/SubsonicControls.qml \
         qml/dialogs/NextcloudSettingsDialog.qml \
         qml/dialogs/MPDSettingsDialog.qml \
@@ -147,6 +158,7 @@ greaterThan(QT_MAJOR_VERSION, 5) {
         qml/dialogs/TauonSettingsDialog.qml \
         qml/dialogs/KodiSettingsDialog.qml \
         qml/dialogs/SubsonicSettingsDialog.qml \
+        qml/dialogs/QobuzSettingsDialog.qml \
         qml/dialogs/FileSettingsDialog.qml \
         qml/dialogs/HttpSettingsDialog.qml \
         translations/*.ts

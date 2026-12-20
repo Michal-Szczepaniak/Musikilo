@@ -52,7 +52,7 @@ Dialog {
             ComboBox {
                 id: pluginTypeBox
                 anchors.horizontalCenter: parent.horizontalCenter
-                property var pluginCodes: ["file", "http", "nextcloud", "squeezebox", "mpd", "tauon", "kodi", "subsonic"]
+                property var pluginCodes: ["file", "http", "nextcloud", "squeezebox", "mpd", "tauon", "kodi", "subsonic", "qobuz"]
                 menu: ContextMenu {
                     MenuItem { text: qsTr("File") }
                     MenuItem { text: qsTr("Http") }
@@ -62,6 +62,7 @@ Dialog {
                     MenuItem { text: qsTr("Tauon") }
                     MenuItem { text: qsTr("Kodi") }
                     MenuItem { text: qsTr("Subsonic") }
+                    MenuItem { text: qsTr("Qobuz") }
                 }
                 onValueChanged: {
                     settingsLoader.active = false
@@ -83,6 +84,9 @@ Dialog {
                             break;
                         case "subsonic":
                             settingsLoader.sourceComponent = subsonicSettingsDialog
+                            break;
+                        case "qobuz":
+                            settingsLoader.sourceComponent = qobuzSettingsDialog
                             break;
                         case "file":
                             settingsLoader.sourceComponent = fileSettingsDialog
@@ -168,6 +172,14 @@ Dialog {
         id: subsonicSettingsDialog
 
         SubsonicSettingsDialog {
+
+        }
+    }
+
+    Component {
+        id: qobuzSettingsDialog
+
+        QobuzSettingsDialog {
 
         }
     }

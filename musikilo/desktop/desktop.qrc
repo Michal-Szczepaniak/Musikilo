@@ -21,6 +21,7 @@
         <file>qml/controls/ControlGroup.qml</file>
         <file>qml/controls/KodiControls.qml</file>
         <file>qml/controls/MpdControls.qml</file>
+        <file>qml/controls/QobuzControls.qml</file>
         <file>qml/controls/SqueezeBoxControls.qml</file>
         <file>qml/controls/TauonControls.qml</file>
     </qresource>

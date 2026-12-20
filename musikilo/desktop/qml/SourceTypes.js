@@ -90,6 +90,17 @@ var all = [
             password,
             port("")
         ]
+    },
+    {
+        code: "qobuz",
+        name: qsTr("Qobuz"),
+        iconSource: "qrc:/images/icon-m-qobuz.svg",
+        fields: [
+            { key: "appId", label: qsTr("App ID"), type: "text" },
+            { key: "appSecret", label: qsTr("App secret"), type: "password" },
+            { key: "password", label: qsTr("User token"), type: "password" },
+            { key: "quality", label: qsTr("Quality"), type: "choice", options: [qsTr("MP3 320 kbps"), qsTr("CD (16 bit, 44.1 kHz)"), qsTr("Hi-Res up to 96 kHz"), qsTr("Hi-Res up to 192 kHz")] }
+        ]
     }
 ]
 

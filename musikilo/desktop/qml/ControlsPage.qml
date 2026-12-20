@@ -30,6 +30,8 @@ ContentPage {
                         return "controls/TauonControls.qml"
                     case "kodi":
                         return "controls/KodiControls.qml"
+                    case "qobuz":
+                        return "controls/QobuzControls.qml"
                     default:
                         return ""
                     }
