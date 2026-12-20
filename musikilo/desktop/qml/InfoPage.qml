@@ -5,7 +5,7 @@ import QtQuick.Layouts
 ContentPage {
     id: infoPage
 
-    property string iconName: "documentinfo"
+    property string iconName: "folder-music-symbolic"
     property string albumArt
     property int queueLength: playlistModel.rowCount()
 

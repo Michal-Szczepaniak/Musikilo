@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 ContentPage {
-    property string iconName: "folder-music-symbolic"
+    property string iconName: "folder-symbolic"
 
     title: qsTr("Folders")
 
