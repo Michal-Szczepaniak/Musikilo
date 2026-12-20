@@ -9,4 +9,5 @@ SUBDIRS += \
 
 OTHER_FILES += \
     rpm/musikilo.spec \
-    rpm/musikilo-desktop.spec
+    rpm/musikilo-desktop.spec \
+    rpm/build-desktop-rpm.sh
