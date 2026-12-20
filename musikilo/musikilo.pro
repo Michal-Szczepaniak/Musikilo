@@ -111,7 +111,11 @@ greaterThan(QT_MAJOR_VERSION, 5) {
     include(desktop/desktop.pri)
 
     SOURCES += \
-        src/audioplayer_desktop.cpp
+        src/audioplayer_desktop.cpp \
+        src/networkstream.cpp
+
+    HEADERS += \
+        src/networkstream.h
 } else {
     CONFIG += sailfishapp
 

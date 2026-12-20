@@ -13,14 +13,29 @@ AudioPlayer::AudioPlayer(QObject *parent) : QObject(parent)
     connect(&_player, &QMediaPlayer::metaDataChanged, this, &AudioPlayer::metadataChanged);
 }
 
+AudioPlayer::~AudioPlayer()
+{
+    if (_stream) _stream->abort();
+}
+
 void AudioPlayer::setSource(const QUrl &url)
 {
+    std::unique_ptr<NetworkStream> previous = takeStream();
     _player.setSource(url);
 }
 
 void AudioPlayer::setSource(const QNetworkRequest &request)
 {
-    _player.setSource(request.url());
+    std::unique_ptr<NetworkStream> previous = takeStream();
+    _stream = std::make_unique<NetworkStream>(request);
+    _player.setSourceDevice(_stream.get(), request.url());
+}
+
+std::unique_ptr<NetworkStream> AudioPlayer::takeStream()
+{
+    if (_stream) _stream->abort();
+
+    return std::move(_stream);
 }
 
 QUrl AudioPlayer::source() const

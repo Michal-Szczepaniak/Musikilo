@@ -11,6 +11,8 @@
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 #include <QAudioOutput>
 #include <QSettings>
+#include <memory>
+#include "networkstream.h"
 #endif
 
 class AudioPlayer : public QObject
@@ -18,6 +20,9 @@ class AudioPlayer : public QObject
     Q_OBJECT
 public:
     explicit AudioPlayer(QObject *parent = nullptr);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    ~AudioPlayer();
+#endif
 
     void setSource(const QUrl &url);
     void setSource(const QNetworkRequest &request);
@@ -52,9 +57,11 @@ private:
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     int volume() const;
     void applyVolume();
+    std::unique_ptr<NetworkStream> takeStream();
 
     QAudioOutput _audioOutput;
     QSettings _settings;
+    std::unique_ptr<NetworkStream> _stream;
 #endif
     QMediaPlayer _player;
 };
