@@ -6,4 +6,6 @@ Exec=musikilo
 Name=Musikilo
 
 [X-Sailjail]
-Sandboxing=Disabled
+Permissions=Internet;Audio;Notifications;Music;RemovableMedia;MusikiloSqueezelite
+OrganizationName=musikilo
+ApplicationName=musikilo

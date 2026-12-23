@@ -167,6 +167,10 @@ greaterThan(QT_MAJOR_VERSION, 5) {
 
     SAILFISHAPP_ICONS = 86x86 108x108 128x128 172x172
 
+    sailjailpermission.files = sailjail/Musikilo.permission sailjail/MusikiloSqueezelite.permission
+    sailjailpermission.path = /etc/sailjail/permissions
+    INSTALLS += sailjailpermission
+
     # to disable building translations every time, comment out the
     # following CONFIG line
     CONFIG += sailfishapp_i18n

@@ -1,0 +1,6 @@
+# -*- mode: sh -*-
+
+# x-sailjail-description = Squeezelite
+# x-sailjail-long-description = Run squeezelite to play music from a SqueezeBox server
+
+private-bin squeezelite

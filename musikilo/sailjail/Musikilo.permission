@@ -1,0 +1,9 @@
+# -*- mode: sh -*-
+
+# x-sailjail-description = Musikilo
+# x-sailjail-long-description = Control playback, browse sources and edit the play queue in Musikilo
+
+dbus-user.talk org.mpris.MediaPlayer2.musikilo
+dbus-user.broadcast org.mpris.MediaPlayer2.musikilo=org.mpris.MediaPlayer2.*@/org/mpris/MediaPlayer2
+dbus-user.broadcast org.mpris.MediaPlayer2.musikilo=com.verdanditeam.Musikilo.*@/org/mpris/MediaPlayer2
+dbus-user.broadcast org.mpris.MediaPlayer2.musikilo=org.freedesktop.DBus.Properties.PropertiesChanged@/org/mpris/MediaPlayer2

@@ -44,3 +44,5 @@ desktop-file-install --delete-original       \
 %{_datadir}/%{name}
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
+%{_sysconfdir}/sailjail/permissions/Musikilo.permission
+%{_sysconfdir}/sailjail/permissions/MusikiloSqueezelite.permission

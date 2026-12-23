@@ -172,4 +172,15 @@ gdbus call $DEST --method org.freedesktop.DBus.Properties.Set \
 
 ## Sailfish OS
 
-On Sailfish OS, the client app must not be sandboxed by Sailjail, or it can't call Musikilo's service. No Sailjail permission currently lets a sandboxed app talk to another app's D-Bus service. Musikilo itself can run sandboxed: the `Audio` permission lets it own its `org.mpris.MediaPlayer2.*` name.
+Musikilo installs a Sailjail permission, `/etc/sailjail/permissions/Musikilo.permission`. It lets a sandboxed app call Musikilo's service and receive its signals. To use it, add `Musikilo` to the `Permissions` line in the client's `.desktop` file:
+
+```ini
+[X-Sailjail]
+Permissions=Musikilo
+OrganizationName=org.example
+ApplicationName=myapp
+```
+
+Sailjail asks the user to allow the permission when the client is first launched. Clients that aren't sandboxed don't need it.
+
+Musikilo can run sandboxed too: the `Audio` permission lets it own its `org.mpris.MediaPlayer2.*` name.
