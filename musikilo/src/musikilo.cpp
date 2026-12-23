@@ -24,6 +24,7 @@
 #include <ctime>
 #include "albumartfetcher.h"
 #include "filemodel.h"
+#include "mpris.h"
 #include "player.h"
 #include "playlistmodel.h"
 #include "settingsmanager.h"
@@ -39,6 +40,12 @@ int main(int argc, char *argv[])
     FileModel fileModel(&settingsManager);
     Player player(&settingsManager);
     PlaylistModel playlistModel(&settingsManager, &player);
+    Mpris mpris(&settingsManager, &fileModel, &player, &playlistModel);
+
+    QObject::connect(&mpris, &Mpris::raiseRequested, view.data(), [view]() {
+        view->raise();
+        view->requestActivate();
+    });
 
     view->rootContext()->setContextProperty("settingsManager", &settingsManager);
     view->rootContext()->setContextProperty("fileModel", &fileModel);

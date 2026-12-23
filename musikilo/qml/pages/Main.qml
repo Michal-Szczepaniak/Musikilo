@@ -20,7 +20,6 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import QtMultimedia 5.6
-import org.nemomobile.mpris 1.0
 import "../components"
 import "plugins"
 
@@ -93,75 +92,6 @@ Page {
         }
     }
 
-
-    MprisPlayer {
-        id: mprisPlayer
-
-        serviceName: "musikilo"
-        property string artist: player.artist
-        property string song: player.title
-
-        onArtistChanged: {
-            var metadata = mprisPlayer.metadata
-
-            metadata[Mpris.metadataToString(Mpris.Artist)] = [artist] // List of strings
-
-            mprisPlayer.metadata = metadata
-        }
-
-        onSongChanged: {
-            var metadata = mprisPlayer.metadata
-
-            metadata[Mpris.metadataToString(Mpris.Title)] = song // String
-
-            mprisPlayer.metadata = metadata
-        }
-
-        identity: "Musikilo"
-
-        canControl: true
-
-        canGoNext: true
-        canGoPrevious: true
-        canPause: true
-        canPlay: true
-        canSeek: false
-
-        playbackStatus: player.state === MediaPlayer.PlayingState ?
-                            Mpris.Playing : player.state === MediaPlayer.PausedState ?
-                                Mpris.Paused : Mpris.Stopped
-
-        loopStatus: Mpris.None
-        shuffle: false
-        volume: 1
-
-        onPauseRequested: {
-            player.pause()
-        }
-
-        onPlayRequested: {
-            player.play()
-        }
-
-        onPlayPauseRequested: {
-            player.state === MediaPlayer.PlayingState ? player.pause() : player.play()
-        }
-
-        onStopRequested: {
-            playlistModel.pause()
-        }
-
-        onNextRequested: {
-            playlistModel.nextSong()
-        }
-
-        onPreviousRequested: {
-            playlistModel.prevSong()
-        }
-
-        onSeekRequested: {
-        }
-    }
 
     CoverActionList {
         id: coverAction

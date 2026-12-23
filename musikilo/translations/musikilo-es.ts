@@ -379,6 +379,10 @@
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Remove track</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>QobuzManager</name>
@@ -427,6 +431,14 @@
     </message>
     <message>
         <source>Added to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removed from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The track isn&apos;t in %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

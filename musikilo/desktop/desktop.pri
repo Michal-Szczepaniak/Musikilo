@@ -3,11 +3,7 @@ QT += widgets quick quickcontrols2
 DEFINES += APP_VERSION=\\\"$$VERSION\\\"
 
 SOURCES += \
-    $$PWD/main.cpp \
-    $$PWD/mpris.cpp
-
-HEADERS += \
-    $$PWD/mpris.h
+    $$PWD/main.cpp
 
 RESOURCES += \
     $$PWD/desktop.qrc

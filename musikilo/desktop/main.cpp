@@ -10,11 +10,10 @@
 
 #include <src/albumartfetcher.h>
 #include <src/filemodel.h>
+#include <src/mpris.h>
 #include <src/player.h>
 #include <src/playlistmodel.h>
 #include <src/settingsmanager.h>
-
-#include "mpris.h"
 
 int main(int argc, char *argv[])
 {
@@ -36,7 +35,7 @@ int main(int argc, char *argv[])
     FileModel fileModel(&settingsManager);
     Player player(&settingsManager);
     PlaylistModel playlistModel(&settingsManager, &player);
-    Mpris mpris(&player, &playlistModel);
+    Mpris mpris(&settingsManager, &fileModel, &player, &playlistModel);
 
     qmlRegisterType<AlbumArtFetcher>("com.verdanditeam.musikilo", 1, 0, "AlbumArtFetcher");
 

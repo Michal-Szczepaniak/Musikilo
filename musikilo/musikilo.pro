@@ -55,6 +55,7 @@ SOURCES += \
     src/plugins/http/httpplugin.cpp \
     src/albumartfetcher.cpp \
     src/audioplayer.cpp \
+    src/mpris.cpp \
     src/passwordcipher.cpp \
     src/settingsmanager.cpp
 
@@ -110,6 +111,7 @@ HEADERS += \
     src/plugins/http/httpplugin.h \
     src/albumartfetcher.h \
     src/audioplayer.h \
+    src/mpris.h \
     src/passwordcipher.h \
     src/playbackstate.h \
     src/settingsmanager.h
